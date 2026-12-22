@@ -1,0 +1,74 @@
+services:
+  smpn29-vpn-dns:
+    image: dockurr/dnsmasq
+    container_name: smpn29-vpn-dns
+    restart: unless-stopped
+    volumes:
+      - ./dnsmasq.conf:/etc/dnsmasq.conf:ro
+    networks:
+      smpn29-vpn-network:
+        ipv4_address: 172.28.0.2
+
+  smpn29-vpn-radius:
+    build:
+      context: .
+      dockerfile: Dockerfile.radius
+    container_name: smpn29-vpn-radius
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-smpn29-postgres}
+      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+      POSTGRES_DB: ${POSTGRES_DB:-vpn_db}
+      VPN_RADIUS_DB_USER: ${VPN_RADIUS_DB_USER:-vpn_radius}
+      VPN_RADIUS_DB_PASSWORD: ${VPN_RADIUS_DB_PASSWORD}
+      RADIUS_SHARED_SECRET: ${RADIUS_SHARED_SECRET}
+      VPN_IKEV2_IP: ${VPN_IKEV2_IP:-172.28.0.3}
+    networks:
+      smpn29-vpn-network:
+        ipv4_address: 172.28.0.4
+      smpn29-db-network: {}
+    depends_on:
+      - smpn29-vpn-dns
+
+  smpn29-vpn-ikev2:
+    build:
+      context: .
+      dockerfile: Dockerfile.vpn
+    container_name: smpn29-vpn-ikev2
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    ports:
+      - "500:500/udp"
+      - "4500:4500/udp"
+    env_file:
+      - .env
+    environment:
+      VPN_DOMAIN: ${VPN_DOMAIN:-vpn.smpn29jkt.sch.id}
+      VPN_POOL_CIDR: ${VPN_POOL_CIDR:-10.10.0.0/22}
+      VPN_DNS_IP: ${VPN_DNS_IP:-172.28.0.2}
+      VPN_RADIUS_IP: ${VPN_RADIUS_IP:-172.28.0.4}
+      TRAEFIK_HOST_IP: ${TRAEFIK_HOST_IP:-192.168.100.244}
+      RADIUS_SHARED_SECRET: ${RADIUS_SHARED_SECRET}
+    volumes:
+      - ${LETSENCRYPT_LIVE_DIR:-/etc/letsencrypt/live/vpn.smpn29jkt.sch.id}:/certs:ro
+    networks:
+      smpn29-vpn-network:
+        ipv4_address: 172.28.0.3
+    depends_on:
+      - smpn29-vpn-radius
+      - smpn29-vpn-dns
+
+networks:
+  smpn29-vpn-network:
+    name: smpn29-vpn-network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/24
+  smpn29-db-network:
+    external: true
+    name: smpn29-db-network

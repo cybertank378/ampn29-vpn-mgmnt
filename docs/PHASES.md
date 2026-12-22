@@ -1,28 +1,25 @@
 # PHASES.md — Roadmap & Tahapan Implementasi
 
-## Fase 1 — Fondasi Project, Database & Auth
-- [x] Finalisasi keputusan arsitektur VPN (**StrongSwan `eap-radius` + FreeRADIUS + PostgreSQL**).
-- [x] Desain struktur folder Hexagonal Architecture + Atomic Design dan paket dokumentasi (`docs/` & root `.md`).
-- [x] Bootstrap direktori `smpn29-vpn-mgmt`, `package.json`, `biome.json`, `tsconfig.json`, `vitest.config.ts`, Husky & Commitlint.
-- [ ] Terbitkan sertifikat TLS `vpn.smpn29jkt.sch.id` (DNS-01 Cloudflare) dan aktifkan `smpn29-vpn-radius` + `smpn29-vpn-ikev2`.
-- [ ] Jalankan migrasi Prisma `vpn_db`, impor `schema.sql` FreeRADIUS, buat view `v_radcheck`, dan atur hak akses role `vpn_radius` / `vpn_mgmt`.
-- [ ] Implementasi `src/core/`, `src/security/`, `src/proxy.ts`, `src/libs/ntHash.ts` (TDD AAA), serta modul `auth` (Argon2id + refresh token rotation).
+## Fase 1 — Fondasi Project, Database, Auth Admin & Infrastruktur VPN
+- [x] Finalisasi arsitektur VPN (**StrongSwan `eap-radius` + FreeRADIUS + PostgreSQL `vpn_db`**).
+- [x] Bootstrap Next.js `16.5.3`, Biome strict, TypeScript strict, Vitest, Husky & Commitlint.
+- [x] Skema Prisma v7 (`vpn_db`), SQL `v_radcheck`, grant least-privilege, seeder awal, dan `src/libs/ntHash.ts` (TDD AAA).
+- [x] Konfigurasi `infra-vpn/` (`Dockerfile.radius`, `radius/*`, `Dockerfile.vpn`, `strongswan/entrypoint.sh`, `docker-compose.vpn.yml`).
+- [x] Fondasi `src/core/`, `src/libs/`, `src/security/`, `src/proxy.ts`, dan autentikasi admin via `username` (Argon2id + refresh token rotation).
+- [ ] Selaraskan skema `users` & modul `auth` menjadi 1 jenis admin pengelola saja (hapus endpoint publik `register`, `verify-email`, `forgot-password`, `reset-password` bila disetujui).
+- [ ] Terbitkan sertifikat TLS `vpn.smpn29jkt.sch.id` (Certbot DNS-01 Cloudflare), jalankan migrasi Prisma, impor `schema.sql` FreeRADIUS, dan uji `radtest -t mschap`.
 
-## Fase 2 — Inti Manajemen Akun & Penjadwalan
-- [ ] Bangun UI primitives `src/shared-ui/components/` dan layout `AppLayout`/`AppSidebar`/`AppTopbar`.
-- [ ] Implementasi penuh modul `classrooms`, `vpn-groups`, dan `exam-schedules`.
-- [ ] Selesaikan vertical slice `vpn-accounts` (paginasi, filter, create, detail, `PATCH` optimistic lock, reset password `NT-Password`, soft-delete/restore).
-- [ ] Tambahkan bulk import CSV tervalidasi Zod, ekspor template UTF-8 BOM, dan tampilan kartu akun siswa.
+## Fase 2 — Kelola Akses VPN Siswa (Inti)
+- [x] Klien API bersama `src/shared/lib/api/` (CSRF, refresh queue, `AbortController`) dan UI primitives inti `src/shared-ui/components/`.
+- [x] Modul pendukung `vpn-groups` (validasi `defaultMaxSessions` 1–5).
+- [x] Vertical slice penuh `vpn-accounts` (paginasi, filter NIS/status/grup, create, detail, `PATCH` optimistic lock `version`, toggle aktif/nonaktif, reset password `NT-Password`, soft-delete/restore).
 
-## Fase 3 — Monitoring, Whitelist DNS & Audit
-- [ ] Implementasi modul `active-sessions` (monitoring `radacct` & fitur *force close* sesi macet).
-- [ ] Implementasi modul `auth-logs` (`radpostauth` Accept/Reject).
-- [ ] Implementasi modul `dns-whitelist` + ekspor blok `dnsmasq.conf`.
-- [ ] Implementasi modul `documents` (streaming `/api/files/[documentId]`), `audit-logs`, `users`, `profile`, dan halaman `help`.
-- [ ] Selesaikan dashboard per role (`SuperAdminDashboard`, `ProktorDashboard`, `PengawasDashboard`) dan portal publik `/`.
+## Fase 3 — Monitoring Sesi & Log RADIUS
+- [x] Modul `active-sessions` (monitoring `radacct` aktif & *force close* sesi macet).
+- [x] Modul `auth-logs` (riwayat `Access-Accept`/`Access-Reject` dari `radpostauth`).
+- [x] Modul `audit-logs` (read-only mutasi admin) dan halaman ringkasan `/dashboard`.
 
 ## Fase 4 — Hardening, Uji Beban & Go-Live
-- [ ] Audit keamanan OWASP Top 10, CSP, CSRF, rate limiting login, dan verifikasi `fieldGuard.ts`.
-- [ ] Uji end-to-end koneksi IKEv2 pada perangkat Android, iOS, dan Windows (uji akses `ujian.smpn29jkt.sch.id` & blokir internet).
-- [ ] Uji beban simulasi autentikasi serentak sesuai jumlah peserta ujian terbesar.
-- [ ] Deploy container `smpn29-vpn-mgmt` ke Dokploy (`vpn-mgmt.smpn29jkt.sch.id`), pasang Cloudflare Access, dan verifikasi backup harian `vpn_db`.
+- [x] Audit keamanan OWASP Top 10, CSP, CSRF, rate limit login, dan verifikasi `fieldGuard.ts`.
+- [ ] Uji end-to-end koneksi IKEv2 siswa (Android, iOS, Windows) menggunakan `username` = NIS.
+- [ ] Deploy `smpn29-vpn-mgmt` ke Dokploy (`vpn-mgmt.smpn29jkt.sch.id`), pasang Cloudflare Access, dan verifikasi backup harian `vpn_db`.
