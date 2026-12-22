@@ -1,0 +1,68 @@
+# =============================================================================
+# SMPN 29 VPN Admin (ampn29-vpn-mgmnt) — Docker Compose (Node 24 + PM2 + Traefik)
+# =============================================================================
+# Terintegrasi dengan ekosistem Docker-Host:
+#   - `dokploy-network`   (External Traefik v3.8.0 + Cloudflare Tunnel HA)
+#   - `smpn29-db-network` (External PostgreSQL smpn29-postgres:5432, internal: true)
+# =============================================================================
+
+services:
+  vpn-admin:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_VERSION: "24"
+    container_name: smpn29-vpn-admin
+    hostname: smpn29-vpn-admin
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VPN_ADMIN_PORT:-3002}:3002"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=production
+      - PORT=3002
+      - HOSTNAME=0.0.0.0
+      - PM2_INSTANCES=${PM2_INSTANCES:-1}
+      - APP_URL=${APP_URL:-https://vpn-admin.smpn29jkt.sch.id}
+      - DATABASE_URL=${DATABASE_URL:?DATABASE_URL wajib diisi di .env atau tab Environment Dokploy}
+      - JWT_ACCESS_SECRET=${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET wajib diisi di .env atau tab Environment Dokploy}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET wajib diisi di .env atau tab Environment Dokploy}
+      - COOKIE_SECURE=${COOKIE_SECURE:-true}
+      - STORAGE_DIR=/app/storage
+      - VPN_SERVER_HOST=${VPN_SERVER_HOST:-vpn.smpn29jkt.sch.id}
+      - VPN_DNS_WHITELIST_TARGET_IP=${VPN_DNS_WHITELIST_TARGET_IP:-192.168.100.244}
+    volumes:
+      - vpn_admin_storage:/app/storage
+      - vpn_admin_logs:/app/logs
+    networks:
+      - dokploy-network
+      - smpn29-db-network
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.routers.smpn29-vpn-admin.rule=Host(`vpn-admin.smpn29jkt.sch.id`)"
+      - "traefik.http.routers.smpn29-vpn-admin.priority=20"
+      - "traefik.http.routers.smpn29-vpn-admin.entrypoints=${TRAEFIK_ENTRYPOINTS:-web}"
+      - "traefik.http.routers.smpn29-vpn-admin.service=smpn29-vpn-admin-svc"
+      - "traefik.http.services.smpn29-vpn-admin-svc.loadbalancer.server.port=3002"
+    healthcheck:
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1:3002/login >/dev/null || exit 1" ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  vpn_admin_storage:
+  vpn_admin_logs:
+
+networks:
+  dokploy-network:
+    name: dokploy-network
+    external: true
+  smpn29-db-network:
+    name: smpn29-db-network
+    external: true

@@ -38,7 +38,9 @@ export default function CheckboxGroup<T extends string>({
   return (
     <div
       className={clsx(
-        direction === "vertical" ? "flex flex-col gap-2" : "flex flex-wrap gap-4",
+        direction === "vertical"
+          ? "flex flex-col gap-2"
+          : "flex flex-wrap gap-4",
         className,
       )}
     >

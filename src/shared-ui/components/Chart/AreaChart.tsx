@@ -46,7 +46,10 @@ export function AreaChart({
   return (
     <div className="w-full" style={{ height }}>
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsAreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+        <RechartsAreaChart
+          data={data}
+          margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+        >
           <defs>
             {series.map((s) => (
               <linearGradient
@@ -62,7 +65,11 @@ export function AreaChart({
               </linearGradient>
             ))}
           </defs>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            vertical={false}
+            stroke="#E2E8F0"
+          />
           <XAxis
             dataKey={xAxisKey}
             stroke="#94A3B8"

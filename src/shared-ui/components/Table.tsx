@@ -37,7 +37,12 @@ type TableProps = {
   variant?: TableVariant;
 };
 
-export const Table = ({ children, className, wrapperClassName, variant = "default" }: TableProps) => (
+export const Table = ({
+  children,
+  className,
+  wrapperClassName,
+  variant = "default",
+}: TableProps) => (
   <TableVariantContext.Provider value={variant}>
     <div
       className={clsx(
@@ -103,7 +108,12 @@ export const TableBody = ({
   const variant = useTableVariant();
 
   return (
-    <tbody className={clsx(variant === "default" && "divide-y divide-gray-200", className)}>
+    <tbody
+      className={clsx(
+        variant === "default" && "divide-y divide-gray-200",
+        className,
+      )}
+    >
       {children}
     </tbody>
   );
@@ -125,7 +135,8 @@ export const TableHeaderCell = ({
   return (
     <th
       className={clsx(
-        variant === "default" && "whitespace-nowrap px-4 py-3 text-left font-medium tracking-wide",
+        variant === "default" &&
+          "whitespace-nowrap px-4 py-3 text-left font-medium tracking-wide",
         className,
       )}
       {...props}
@@ -181,7 +192,8 @@ export const TableCell = ({
   return (
     <td
       className={clsx(
-        variant === "default" && "align-middle whitespace-nowrap px-4 py-3 text-sm text-gray-700",
+        variant === "default" &&
+          "align-middle whitespace-nowrap px-4 py-3 text-sm text-gray-700",
         className,
       )}
       {...props}

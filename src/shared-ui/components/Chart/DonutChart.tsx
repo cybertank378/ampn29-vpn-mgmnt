@@ -67,8 +67,12 @@ export function DonutChart({
         </PieChart>
       </ResponsiveContainer>
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-2xl font-extrabold tabular-nums text-slate-900">{displayCenter}</span>
-        <span className="text-[11px] font-medium text-slate-400">{centerSubLabel}</span>
+        <span className="text-2xl font-extrabold tabular-nums text-slate-900">
+          {displayCenter}
+        </span>
+        <span className="text-[11px] font-medium text-slate-400">
+          {centerSubLabel}
+        </span>
       </div>
     </div>
   );

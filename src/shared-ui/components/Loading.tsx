@@ -46,7 +46,8 @@ export default function Loading({ variant = "inline" }: Props) {
             <motion.div
               className="absolute inset-0 rounded-full border-[3px] border-transparent"
               style={{
-                background: "conic-gradient(from 0deg, #6366f1, #06b6d4, #a855f7, #6366f1)",
+                background:
+                  "conic-gradient(from 0deg, #6366f1, #06b6d4, #a855f7, #6366f1)",
                 WebkitMask:
                   "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",
                 mask: "radial-gradient(farthest-side, transparent calc(100% - 3px), black calc(100% - 2px))",

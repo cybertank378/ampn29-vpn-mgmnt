@@ -4,7 +4,12 @@
 
 import clsx from "clsx";
 import { ChevronDown } from "lucide-react";
-import { forwardRef, type ReactNode, type SelectHTMLAttributes, useId } from "react";
+import {
+  forwardRef,
+  type ReactNode,
+  type SelectHTMLAttributes,
+  useId,
+} from "react";
 import FormControl from "@/shared-ui/components/Form/FormControl";
 import FormHelperText from "@/shared-ui/components/Form/FormHelperText";
 import FormLabel from "@/shared-ui/components/Form/FormLabel";
@@ -70,7 +75,8 @@ const SelectField = forwardRef<HTMLSelectElement, Props>(
     const selectId = id ?? generatedId;
     const externalErrorMessage = typeof error === "string" ? error : null;
 
-    const finalError = typeof error === "boolean" ? error : Boolean(externalErrorMessage);
+    const finalError =
+      typeof error === "boolean" ? error : Boolean(externalErrorMessage);
 
     return (
       <FormControl
@@ -94,7 +100,9 @@ const SelectField = forwardRef<HTMLSelectElement, Props>(
               sizeMap[size],
               variantMap[variant],
               finalError && "border-red-500 focus:ring-2 focus:ring-red-200",
-              success && !finalError && "border-green-500 focus:ring-2 focus:ring-green-200",
+              success &&
+                !finalError &&
+                "border-green-500 focus:ring-2 focus:ring-green-200",
               !finalError &&
                 !success &&
                 "border-gray-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20",
@@ -119,7 +127,9 @@ const SelectField = forwardRef<HTMLSelectElement, Props>(
         </div>
 
         <div className="mt-1 space-y-1">
-          {externalErrorMessage && <FormHelperText error>{externalErrorMessage}</FormHelperText>}
+          {externalErrorMessage && (
+            <FormHelperText error>{externalErrorMessage}</FormHelperText>
+          )}
 
           {!externalErrorMessage && helperText && (
             <FormHelperText success={success}>{helperText}</FormHelperText>

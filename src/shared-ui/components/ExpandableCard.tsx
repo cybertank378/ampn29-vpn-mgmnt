@@ -126,7 +126,11 @@ export default function ExpandableCard({
       case "ArrowDown":
         event.preventDefault();
 
-        if (onRequestFocusIndex && typeof index === "number" && typeof total === "number") {
+        if (
+          onRequestFocusIndex &&
+          typeof index === "number" &&
+          typeof total === "number"
+        ) {
           onRequestFocusIndex((index + 1) % total);
         }
 
@@ -135,7 +139,11 @@ export default function ExpandableCard({
       case "ArrowUp":
         event.preventDefault();
 
-        if (onRequestFocusIndex && typeof index === "number" && typeof total === "number") {
+        if (
+          onRequestFocusIndex &&
+          typeof index === "number" &&
+          typeof total === "number"
+        ) {
           onRequestFocusIndex((index - 1 + total) % total);
         }
 
@@ -185,7 +193,9 @@ export default function ExpandableCard({
           {Icon && <Icon size={18} className="mt-1 shrink-0 text-gray-600" />}
 
           <div className="space-y-1">
-            <p className="text-sm font-semibold leading-snug text-gray-900">{title}</p>
+            <p className="text-sm font-semibold leading-snug text-gray-900">
+              {title}
+            </p>
 
             {subtitle && <p className="text-xs text-gray-600">{subtitle}</p>}
           </div>

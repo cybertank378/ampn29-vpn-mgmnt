@@ -62,6 +62,8 @@ describe("AppLayout (AppSidebar + AppTopbar)", () => {
 
     const collapseBtn = screen.getByRole("button", { name: "Ringkas Sidebar" });
     fireEvent.click(collapseBtn);
-    expect(screen.getByRole("button", { name: "Perluas Sidebar" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Perluas Sidebar" }),
+    ).toBeTruthy();
   });
 });

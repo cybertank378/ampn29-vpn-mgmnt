@@ -23,8 +23,20 @@ interface ModalProps {
 
   size?: "sm" | "md" | "lg" | "xl";
 
-  submitColor?: "primary" | "secondary" | "error" | "warning" | "info" | "success";
-  cancelColor?: "primary" | "secondary" | "error" | "warning" | "info" | "success";
+  submitColor?:
+    | "primary"
+    | "secondary"
+    | "error"
+    | "warning"
+    | "info"
+    | "success";
+  cancelColor?:
+    | "primary"
+    | "secondary"
+    | "error"
+    | "warning"
+    | "info"
+    | "success";
 
   submitDisabled?: boolean;
   submitLoading?: boolean;
@@ -98,9 +110,18 @@ export const Modal: FC<ModalProps> = ({
         {/* ✅ HEADER (conditional) */}
         {title && (
           <div className="mb-6 text-center">
-            <h2 className={clsx("text-xl font-semibold text-gray-900", titleClassName)}>{title}</h2>
+            <h2
+              className={clsx(
+                "text-xl font-semibold text-gray-900",
+                titleClassName,
+              )}
+            >
+              {title}
+            </h2>
 
-            {subtitle && <p className="mt-2 text-sm text-gray-500">{subtitle}</p>}
+            {subtitle && (
+              <p className="mt-2 text-sm text-gray-500">{subtitle}</p>
+            )}
           </div>
         )}
 

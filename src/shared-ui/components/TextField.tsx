@@ -81,7 +81,11 @@ const TextField = forwardRef<HTMLInputElement, Props>(
 
     const isPassword = type === "password";
     const inputType =
-      enablePasswordToggle && isPassword ? (showPassword ? "text" : "password") : type;
+      enablePasswordToggle && isPassword
+        ? showPassword
+          ? "text"
+          : "password"
+        : type;
     const ToggleIcon = showPassword ? EyeOff : Eye;
 
     const handleChange: React.ChangeEventHandler<HTMLInputElement> = (e) => {
@@ -101,7 +105,8 @@ const TextField = forwardRef<HTMLInputElement, Props>(
     };
 
     const externalErrorMessage = typeof error === "string" ? error : null;
-    const externalErrorBoolean = typeof error === "boolean" ? error : !!externalErrorMessage;
+    const externalErrorBoolean =
+      typeof error === "boolean" ? error : !!externalErrorMessage;
     const finalError = externalErrorBoolean || !!internalError;
     const finalMessage = internalError ?? externalErrorMessage ?? null;
 
@@ -110,7 +115,9 @@ const TextField = forwardRef<HTMLInputElement, Props>(
         {label && <FormLabel htmlFor={inputId}>{label}</FormLabel>}
 
         <div className="relative flex items-center">
-          {LeftIcon && <LeftIcon size={16} className="absolute left-3 text-gray-400" />}
+          {LeftIcon && (
+            <LeftIcon size={16} className="absolute left-3 text-gray-400" />
+          )}
 
           <input
             ref={ref}
@@ -128,10 +135,12 @@ const TextField = forwardRef<HTMLInputElement, Props>(
               sizeMap[size],
               variantMap[variant],
               finalError && "border-red-500 focus:ring-2 focus:ring-red-200",
-              success && !finalError && "border-green-500 focus:ring-2 focus:ring-green-200",
+              success &&
+                !finalError &&
+                "border-green-500 focus:ring-2 focus:ring-green-200",
               !finalError &&
-              !success &&
-              "border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
+                !success &&
+                "border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
               LeftIcon && "pl-9",
               (RightIcon || (enablePasswordToggle && isPassword)) && "pr-9",
               disabled && "bg-gray-100 text-gray-400 cursor-not-allowed",
@@ -164,7 +173,9 @@ const TextField = forwardRef<HTMLInputElement, Props>(
         </div>
 
         <div className="mt-1 space-y-1">
-          {finalMessage && <FormHelperText error>{finalMessage}</FormHelperText>}
+          {finalMessage && (
+            <FormHelperText error>{finalMessage}</FormHelperText>
+          )}
 
           {!finalMessage && helperText && (
             <FormHelperText success={success}>{helperText}</FormHelperText>
