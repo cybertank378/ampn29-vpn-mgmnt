@@ -14,7 +14,8 @@
       "!dist",
       "!build",
       "!coverage",
-      "!out"
+      "!out",
+      "!src/generated"
     ]
   },
   "formatter": {
