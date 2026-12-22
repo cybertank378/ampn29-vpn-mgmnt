@@ -14,7 +14,6 @@ export type IconProps = React.SVGProps<SVGSVGElement> & {
   title?: string;
 };
 
-
 /* =========================================================
  * NAHDLATUL ULAMA LOGO (converted from public/icon_nu.svg)
  * ======================================================= */
@@ -781,8 +780,6 @@ export const NuLogo: React.FC<IconProps> = ({
     </svg>
   );
 };
-
-
 
 export type LtmnuLogoProps = React.SVGProps<SVGSVGElement> & {
   size?: number;
@@ -1570,15 +1567,14 @@ export function PengurusIcon({
       height={resolvedHeight}
       fill={resolvedFill}
       role="img"
-      aria-labelledby={title ? titleId : undefined}
-      aria-hidden={title ? undefined : true}
+      aria-labelledby={titleId}
       {...props}
     >
-      {title ? <title id={titleId}>{title}</title> : null}
+      <title id={titleId}>{title ?? "Ikon Pengurus"}</title>
       <g id="Layer_4">
         <g>
-          {PENGURUS_ICON_PATHS.map((d, index) => (
-            <path key={index} d={d} />
+          {PENGURUS_ICON_PATHS.map((d) => (
+            <path key={d} d={d} />
           ))}
         </g>
       </g>
@@ -1586,8 +1582,8 @@ export function PengurusIcon({
   );
 }
 
-
-export interface MasjidIconProps extends Omit<SVGProps<SVGSVGElement>, "color"> {
+export interface MasjidIconProps
+  extends Omit<SVGProps<SVGSVGElement>, "color"> {
   /** Ukuran seragam (px atau string CSS). Jika diisi, menimpa width & height. */
   size?: number | string;
   /** Warna utama ikon (default: "currentColor"). */
@@ -2043,8 +2039,8 @@ export function MasjidIcon({
       <title id={titleId}>{title}</title>
       <g id="Layer_2_00000016054241013977604890000011220312046847066767_">
         <g>
-          {PRIMARY_PATHS.map((d, index) => (
-            <path key={index} d={d} />
+          {PRIMARY_PATHS.map((d) => (
+            <path key={d} d={d} />
           ))}
           <path fill={contrastColor} d={CONTRAST_ST0_D} />
         </g>
@@ -2053,7 +2049,8 @@ export function MasjidIcon({
   );
 }
 
-export interface FasilitasIconProps extends Omit<SVGProps<SVGSVGElement>, "color"> {
+export interface FasilitasIconProps
+  extends Omit<SVGProps<SVGSVGElement>, "color"> {
   /** Ukuran seragam (px atau string CSS). Jika diisi, menimpa width & height. */
   size?: number | string;
   /** Warna stroke ikon (default: "currentColor"). */
@@ -2090,11 +2087,10 @@ export function FasilitasIcon({
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-labelledby={title ? titleId : undefined}
-      aria-hidden={title ? undefined : true}
+      aria-labelledby={titleId}
       {...props}
     >
-      {title ? <title id={titleId}>{title}</title> : null}
+      <title id={titleId}>{title ?? "Ikon Fasilitas"}</title>
       <path
         d={FASILITAS_ICON_PATH_D}
         stroke={resolvedStroke}

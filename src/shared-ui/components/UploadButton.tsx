@@ -1,7 +1,13 @@
 "use client";
 
 import { Upload } from "lucide-react";
-import { type ChangeEvent, type ReactNode, useId, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type ReactNode,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "@/shared-ui/components/Button";
 
 export interface UploadButtonProps {
@@ -77,7 +83,7 @@ export function UploadButton({
   const buttonText =
     isUploading && progress !== null
       ? `Mengunggah (${progress}%)...`
-      : children ?? label;
+      : (children ?? label);
 
   return (
     <div className={className}>

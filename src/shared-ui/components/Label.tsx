@@ -5,7 +5,12 @@ import type React from "react";
 
 interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {}
 
-export const Label: React.FC<LabelProps> = ({ className, children, htmlFor, ...props }) => (
+export const Label: React.FC<LabelProps> = ({
+  className,
+  children,
+  htmlFor,
+  ...props
+}) => (
   <label
     htmlFor={htmlFor}
     {...props}

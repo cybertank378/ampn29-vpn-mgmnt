@@ -11,7 +11,12 @@ type Props = {
   className?: string;
 };
 
-const FormLayout: React.FC<Props> = ({ title, subtitle, children, className }) => {
+const FormLayout: React.FC<Props> = ({
+  title,
+  subtitle,
+  children,
+  className,
+}) => {
   return (
     <div className={clsx("w-full bg-transparent p-10 shadow-lg", className)}>
       {/* HEADER */}

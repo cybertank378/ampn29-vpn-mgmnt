@@ -47,7 +47,9 @@ export function DropdownItem({
       </div>
 
       {badge && (
-        <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">{badge}</span>
+        <span className="ml-2 rounded-full bg-red-500 px-2 py-0.5 text-xs text-white">
+          {badge}
+        </span>
       )}
     </button>
   );

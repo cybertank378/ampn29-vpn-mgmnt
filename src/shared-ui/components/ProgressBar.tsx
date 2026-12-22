@@ -7,16 +7,26 @@ interface ProgressBarProps {
   readonly className?: string;
 }
 
-export function ProgressBar({ value, max = 100, label, className }: ProgressBarProps) {
+export function ProgressBar({
+  value,
+  max = 100,
+  label,
+  className,
+}: ProgressBarProps) {
   const safeMax = max > 0 ? max : 100;
-  const percent = Math.max(0, Math.min(100, Math.round((value / safeMax) * 100)));
+  const percent = Math.max(
+    0,
+    Math.min(100, Math.round((value / safeMax) * 100)),
+  );
 
   return (
     <div className={clsx("w-full space-y-1.5", className)}>
       {label ? (
         <div className="flex items-center justify-between text-xs font-medium text-[#475569]">
           <span>{label}</span>
-          <span className="tabular-nums font-semibold text-[#16734f]">{percent}%</span>
+          <span className="tabular-nums font-semibold text-[#16734f]">
+            {percent}%
+          </span>
         </div>
       ) : null}
       <div

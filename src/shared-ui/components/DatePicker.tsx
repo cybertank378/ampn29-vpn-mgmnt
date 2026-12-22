@@ -10,7 +10,9 @@ import { id } from "date-fns/locale";
 import { CalendarIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { forwardRef } from "react";
 
-import BaseDatePicker, { type ReactDatePickerCustomHeaderProps } from "react-datepicker";
+import BaseDatePicker, {
+  type ReactDatePickerCustomHeaderProps,
+} from "react-datepicker";
 
 //////////////////////////////////////////////////////////////
 // TYPES
@@ -93,7 +95,12 @@ const CustomInput = forwardRef<HTMLInputElement, InputProps>(
           SIZE[size],
         )}
       >
-        <span className={clsx("truncate", value ? "text-slate-900" : "text-slate-400")}>
+        <span
+          className={clsx(
+            "truncate",
+            value ? "text-slate-900" : "text-slate-400",
+          )}
+        >
           {value || placeholder}
         </span>
 
@@ -150,7 +157,13 @@ export default function DatePicker({
         showPopperArrow={false}
         fixedHeight
         calendarStartDay={1}
-        customInput={<CustomInput placeholder={placeholder} disabled={disabled} size={size} />}
+        customInput={
+          <CustomInput
+            placeholder={placeholder}
+            disabled={disabled}
+            size={size}
+          />
+        }
         renderCustomHeader={({
           date,
           decreaseMonth,
@@ -200,7 +213,9 @@ export default function DatePicker({
         )}
       />
 
-      {helperText && !error && <p className="text-xs text-slate-500">{helperText}</p>}
+      {helperText && !error && (
+        <p className="text-xs text-slate-500">{helperText}</p>
+      )}
 
       {error && <p className="text-xs font-medium text-red-600">{error}</p>}
     </div>

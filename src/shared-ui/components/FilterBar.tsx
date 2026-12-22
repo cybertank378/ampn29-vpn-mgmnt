@@ -18,7 +18,8 @@ export default function FilterBar({ children, resultCount }: Props) {
       {/* RESULT BADGE */}
       {typeof resultCount === "number" && (
         <div className="text-sm text-gray-500">
-          <span className="font-medium text-gray-700">{resultCount}</span> hasil ditemukan
+          <span className="font-medium text-gray-700">{resultCount}</span> hasil
+          ditemukan
         </div>
       )}
     </div>
