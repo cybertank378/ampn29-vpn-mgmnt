@@ -21,7 +21,16 @@ interface ChipProps {
 }
 
 /* 🔥 Warna yang tersedia */
-const colorPalette = ["indigo", "emerald", "rose", "amber", "sky", "violet", "blue", "green"];
+const colorPalette = [
+  "indigo",
+  "emerald",
+  "rose",
+  "amber",
+  "sky",
+  "violet",
+  "blue",
+  "green",
+];
 
 const baseStyle =
   "inline-flex items-center justify-center rounded-full font-medium transition-all duration-200";

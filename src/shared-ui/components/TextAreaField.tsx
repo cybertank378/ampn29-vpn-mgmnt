@@ -17,7 +17,8 @@ import FormLabel from "@/shared-ui/components/Form/FormLabel";
 type Variant = "outlined" | "filled" | "custom";
 type Size = "lg" | "md" | "sm";
 
-interface Props extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size"> {
+interface Props
+  extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size"> {
   label?: ReactNode;
   helperText?: string;
   variant?: Variant;
@@ -90,7 +91,8 @@ const TextAreaField = forwardRef<HTMLTextAreaElement, Props>(
     // HANDLE EXTERNAL ERROR
     const externalErrorMessage = typeof error === "string" ? error : null;
 
-    const externalErrorBoolean = typeof error === "boolean" ? error : !!externalErrorMessage;
+    const externalErrorBoolean =
+      typeof error === "boolean" ? error : !!externalErrorMessage;
 
     const finalError = externalErrorBoolean || !!internalError;
 
@@ -113,7 +115,9 @@ const TextAreaField = forwardRef<HTMLTextAreaElement, Props>(
             sizeMap[size],
             variantMap[variant],
             finalError && "border-red-500 focus:ring-2 focus:ring-red-200",
-            success && !finalError && "border-green-500 focus:ring-2 focus:ring-green-200",
+            success &&
+              !finalError &&
+              "border-green-500 focus:ring-2 focus:ring-green-200",
             !finalError &&
               !success &&
               "border-gray-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200",
@@ -125,7 +129,9 @@ const TextAreaField = forwardRef<HTMLTextAreaElement, Props>(
 
         {/* MESSAGE SECTION */}
         <div className="mt-1 space-y-1">
-          {finalMessage && <FormHelperText error>{finalMessage}</FormHelperText>}
+          {finalMessage && (
+            <FormHelperText error>{finalMessage}</FormHelperText>
+          )}
 
           {!finalMessage && helperText && (
             <FormHelperText success={success}>{helperText}</FormHelperText>

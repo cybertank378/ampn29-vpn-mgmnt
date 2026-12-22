@@ -122,7 +122,9 @@ export default function ExpandableTable<T>({
   // STATE
   ////////////////////////////////////////////////////////////
 
-  const [expandedRow, setExpandedRow] = useState<string | null>(defaultExpandedRow);
+  const [expandedRow, setExpandedRow] = useState<string | null>(
+    defaultExpandedRow,
+  );
 
   ////////////////////////////////////////////////////////////
   // MEMO
@@ -167,10 +169,17 @@ export default function ExpandableTable<T>({
     <Table wrapperClassName="rounded-xl">
       <TableHead>
         <TableRow className="hover:bg-transparent even:bg-transparent">
-          {expandable && <TableHeaderCell className="w-14 text-center">&nbsp;</TableHeaderCell>}
+          {expandable && (
+            <TableHeaderCell className="w-14 text-center">
+              &nbsp;
+            </TableHeaderCell>
+          )}
 
           {columns.map((column) => (
-            <TableHeaderCell key={String(column.key)} className={column.headerClassName}>
+            <TableHeaderCell
+              key={String(column.key)}
+              className={column.headerClassName}
+            >
               {column.title}
             </TableHeaderCell>
           ))}
@@ -188,7 +197,10 @@ export default function ExpandableTable<T>({
               )}
 
               {columns.map((column) => (
-                <TableCell key={`${loadingKey}-${String(column.key)}`} className={column.className}>
+                <TableCell
+                  key={`${loadingKey}-${String(column.key)}`}
+                  className={column.className}
+                >
                   <div className="h-5 w-full animate-pulse rounded-md bg-slate-200" />
                 </TableCell>
               ))}
@@ -196,7 +208,10 @@ export default function ExpandableTable<T>({
           ))
         ) : data.length === 0 ? (
           <TableRow>
-            <TableCell colSpan={totalColumns} className="py-8 text-center text-slate-500">
+            <TableCell
+              colSpan={totalColumns}
+              className="py-8 text-center text-slate-500"
+            >
               {emptyMessage}
             </TableCell>
           </TableRow>
@@ -235,7 +250,10 @@ export default function ExpandableTable<T>({
                   )}
 
                   {columns.map((column) => (
-                    <TableCell key={String(column.key)} className={column.className}>
+                    <TableCell
+                      key={String(column.key)}
+                      className={column.className}
+                    >
                       {column.render
                         ? column.render(row)
                         : String(row[column.key as keyof T] ?? "-")}
@@ -249,7 +267,9 @@ export default function ExpandableTable<T>({
                       <div className="border-t border-slate-200 bg-slate-50">
                         <div className="space-y-6 p-6">
                           {renderExpandedHeader && (
-                            <section className="rounded-xl">{renderExpandedHeader(row)}</section>
+                            <section className="rounded-xl">
+                              {renderExpandedHeader(row)}
+                            </section>
                           )}
 
                           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -257,7 +277,9 @@ export default function ExpandableTable<T>({
                           </section>
 
                           {renderExpandedFooter && (
-                            <section className="rounded-xl">{renderExpandedFooter(row)}</section>
+                            <section className="rounded-xl">
+                              {renderExpandedFooter(row)}
+                            </section>
                           )}
                         </div>
                       </div>

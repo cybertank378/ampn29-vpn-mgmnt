@@ -21,7 +21,11 @@ export default function FormControl({
 }: Props) {
   return (
     <div
-      className={clsx("flex flex-col w-full gap-1", disabled && "opacity-70", className)}
+      className={clsx(
+        "flex flex-col w-full gap-1",
+        disabled && "opacity-70",
+        className,
+      )}
       {...props}
     >
       {children}

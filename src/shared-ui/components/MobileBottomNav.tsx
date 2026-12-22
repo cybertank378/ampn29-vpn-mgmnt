@@ -78,7 +78,9 @@ export function MobileBottomNav({
       }
     };
 
-    document.addEventListener("pointerdown", handlePointerDown, { passive: true });
+    document.addEventListener("pointerdown", handlePointerDown, {
+      passive: true,
+    });
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
@@ -216,12 +218,18 @@ export function MobileBottomNav({
             aria-label={moreAriaLabel}
             title={displayMode === "icon-only" ? moreAriaLabel : undefined}
             className={`h-auto min-h-[48px] w-full min-w-0 !px-1 !py-1.5 transition-transform focus:!ring-0 focus:!ring-offset-0 active:scale-95 ${
-              moreOpen || isOverflowActive ? "glass-nav-btn-active" : "glass-nav-btn"
+              moreOpen || isOverflowActive
+                ? "glass-nav-btn-active"
+                : "glass-nav-btn"
             }`}
           >
             {displayMode === "icon-only" ? (
               <span className="flex w-full min-w-0 items-center justify-center">
-                <MoreHorizontal className="h-5 w-5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                <MoreHorizontal
+                  className="h-5 w-5 shrink-0"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
                 <span className="sr-only">{moreAriaLabel}</span>
               </span>
             ) : displayMode === "text-only" ? (
@@ -230,7 +238,11 @@ export function MobileBottomNav({
               </span>
             ) : (
               <span className="flex w-full min-w-0 flex-col items-center justify-center gap-1">
-                <MoreHorizontal className="h-5 w-5 shrink-0" strokeWidth={1.9} aria-hidden="true" />
+                <MoreHorizontal
+                  className="h-5 w-5 shrink-0"
+                  strokeWidth={1.9}
+                  aria-hidden="true"
+                />
                 <span className="w-full truncate text-center text-[10px] leading-none">
                   {moreLabel}
                 </span>

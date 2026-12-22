@@ -78,7 +78,8 @@ export default function Pagination({
           onClick={() => !isPrevDisabled && onPageChangeAction(currentPage - 1)}
           className={clsx(
             "w-9 h-9 border",
-            isPrevDisabled && "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed",
+            isPrevDisabled &&
+              "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed",
           )}
           leftIcon={ChevronLeft}
         />
@@ -86,7 +87,10 @@ export default function Pagination({
         {/* PAGE NUMBERS */}
         {pages.map((page, index) =>
           page === "..." ? (
-            <span key={`ellipsis-${index === 1 ? "left" : "right"}`} className="px-2 text-gray-400">
+            <span
+              key={`ellipsis-${index === 1 ? "left" : "right"}`}
+              className="px-2 text-gray-400"
+            >
               ...
             </span>
           ) : (
@@ -118,7 +122,8 @@ export default function Pagination({
           onClick={() => !isNextDisabled && onPageChangeAction(currentPage + 1)}
           className={clsx(
             "w-9 h-9 border",
-            isNextDisabled && "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed",
+            isNextDisabled &&
+              "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed",
           )}
           rightIcon={ChevronRight}
         />

@@ -14,7 +14,10 @@ export interface ChartLegendProps {
   className?: string;
 }
 
-export function ChartLegend({ items, className = "" }: ChartLegendProps): React.JSX.Element {
+export function ChartLegend({
+  items,
+  className = "",
+}: ChartLegendProps): React.JSX.Element {
   return (
     <div className={`flex flex-wrap items-center gap-4 text-xs ${className}`}>
       {items.map((item) => (

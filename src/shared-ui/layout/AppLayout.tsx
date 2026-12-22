@@ -22,9 +22,7 @@ export function AppLayout({
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
       <div className="hidden lg:block">
-        <Suspense
-          fallback={<div className="min-h-screen w-64 bg-[#0F172A]" />}
-        >
+        <Suspense fallback={<div className="min-h-screen w-64 bg-[#0F172A]" />}>
           <AppSidebar role={role} />
         </Suspense>
       </div>

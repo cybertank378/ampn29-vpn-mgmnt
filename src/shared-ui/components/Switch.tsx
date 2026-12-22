@@ -4,7 +4,13 @@
 import clsx from "clsx";
 import { forwardRef } from "react";
 
-type Variant = "primary" | "secondary" | "error" | "warning" | "info" | "success";
+type Variant =
+  | "primary"
+  | "secondary"
+  | "error"
+  | "warning"
+  | "info"
+  | "success";
 
 interface SwitchProps {
   name?: string;
@@ -26,7 +32,18 @@ const variantStyles: Record<Variant, string> = {
 };
 
 const Switch = forwardRef<HTMLInputElement, SwitchProps>(
-  ({ name, checked, onChange, disabled, label, variant = "primary", className }, ref) => {
+  (
+    {
+      name,
+      checked,
+      onChange,
+      disabled,
+      label,
+      variant = "primary",
+      className,
+    },
+    ref,
+  ) => {
     return (
       <label
         className={clsx(

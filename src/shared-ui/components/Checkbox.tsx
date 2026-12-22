@@ -9,7 +9,17 @@ interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, "type"> {
 }
 
 const Checkbox = forwardRef<HTMLInputElement, Props>(
-  ({ label, disabled, indeterminate = false, checked = false, className, ...props }, ref) => {
+  (
+    {
+      label,
+      disabled,
+      indeterminate = false,
+      checked = false,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
     const isActive = checked || indeterminate;
 
     return (
@@ -27,7 +37,9 @@ const Checkbox = forwardRef<HTMLInputElement, Props>(
           <div
             className={clsx(
               "w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200",
-              isActive ? "bg-indigo-600 border-indigo-600" : "bg-white border-gray-300",
+              isActive
+                ? "bg-indigo-600 border-indigo-600"
+                : "bg-white border-gray-300",
               disabled && "opacity-50",
               className,
             )}
