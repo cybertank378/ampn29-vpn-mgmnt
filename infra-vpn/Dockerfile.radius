@@ -1,0 +1,36 @@
+FROM debian:bookworm-slim
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      freeradius \
+      freeradius-postgresql \
+      freeradius-utils \
+      gettext-base \
+      ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Salin template konfigurasi (substitusi env var dilakukan saat container start)
+COPY radius/sql /etc/freeradius/3.0/mods-available/sql.template
+COPY radius/clients.conf /etc/freeradius/3.0/clients.conf.template
+COPY radius/eap /etc/freeradius/3.0/mods-available/eap
+COPY radius/default /etc/freeradius/3.0/sites-available/default
+
+RUN ln -sf /etc/freeradius/3.0/mods-available/sql /etc/freeradius/3.0/mods-enabled/sql \
+    && ln -sf /etc/freeradius/3.0/mods-available/eap /etc/freeradius/3.0/mods-enabled/eap \
+    && ln -sf /etc/freeradius/3.0/sites-available/default /etc/freeradius/3.0/sites-enabled/default \
+    && chown -R freerad:freerad /etc/freeradius/3.0
+
+EXPOSE 1812/udp 1813/udp
+
+CMD ["/bin/sh", "-ec", "\
+  envsubst '${POSTGRES_HOST} ${POSTGRES_PORT} ${POSTGRES_DB} ${VPN_RADIUS_DB_USER} ${VPN_RADIUS_DB_PASSWORD}' \
+    < /etc/freeradius/3.0/mods-available/sql.template \
+    > /etc/freeradius/3.0/mods-available/sql && \
+  envsubst '${RADIUS_SHARED_SECRET} ${VPN_IKEV2_IP}' \
+    < /etc/freeradius/3.0/clients.conf.template \
+    > /etc/freeradius/3.0/clients.conf && \
+  chown freerad:freerad /etc/freeradius/3.0/mods-available/sql /etc/freeradius/3.0/clients.conf && \
+  chmod 640 /etc/freeradius/3.0/mods-available/sql /etc/freeradius/3.0/clients.conf && \
+  exec freeradius -f -l stdout \
+"]

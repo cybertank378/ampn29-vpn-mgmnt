@@ -1,0 +1,38 @@
+sql {
+  driver = "rlm_sql_postgresql"
+  dialect = "postgresql"
+
+  # Koneksi langsung ke smpn29-postgres:5432 (ADR-003, tanpa PgBouncer)
+  server = "${POSTGRES_HOST}"
+  port = ${POSTGRES_PORT}
+  login = "${VPN_RADIUS_DB_USER}"
+  password = "${VPN_RADIUS_DB_PASSWORD}"
+  radius_db = "${POSTGRES_DB}"
+
+  # Tabel & view sesuai docs/DATABASE.md
+  authcheck_table = "v_radcheck"
+  authreply_table = "radreply"
+  groupcheck_table = "radgroupcheck"
+  groupreply_table = "radgroupreply"
+  usergroup_table = "radusergroup"
+  acct_table1 = "radacct"
+  acct_table2 = "radacct"
+  postauth_table = "radpostauth"
+
+  read_groups = yes
+  read_clients = no
+  delete_stale_sessions = yes
+
+  pool {
+    start = 2
+    min = 2
+    max = 10
+    spare = 2
+    uses = 0
+    retry_delay = 30
+    lifetime = 0
+    idle_timeout = 60
+  }
+
+  $INCLUDE ${modconfdir}/${.:name}/main/${dialect}/queries.conf
+}

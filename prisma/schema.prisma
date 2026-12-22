@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  PROKTOR_UJIAN
+  PENGAWAS
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  /// Username login admin pengelola
+  username     String    @unique @db.VarChar(64)
+  email        String?   @unique @db.VarChar(120)
+  fullName     String    @map("full_name") @db.VarChar(120)
+  passwordHash String    @map("password_hash") @db.Text
+  role         UserRole  @default(SUPER_ADMIN)
+  classroomId  Int?      @map("classroom_id")
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  refreshTokens RefreshToken[]
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        Int       @id @default(autoincrement())
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  userId    Int       @map("user_id")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model VpnGroup {
+  id                 Int      @id @default(autoincrement())
+  name               String   @unique @db.VarChar(64)
+  description        String?  @db.VarChar(255)
+  defaultMaxSessions Int      @default(1) @map("default_max_sessions")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  vpnAccounts VpnAccount[]
+
+  @@map("vpn_groups")
+}
+
+model VpnAccount {
+  id          BigInt    @id @default(autoincrement())
+  /// Untuk siswa gunakan NIS sebagai username
+  username    String    @unique @db.VarChar(64)
+  fullName    String    @map("full_name") @db.VarChar(120)
+  ntPassword  String    @map("nt_password") @db.Char(32)
+  groupName   String    @map("group_name") @db.VarChar(64)
+  groupId     Int?      @map("group_id")
+  isActive    Boolean   @default(true) @map("is_active")
+  maxSessions Int       @default(1) @map("max_sessions")
+  examStartAt DateTime? @map("exam_start_at")
+  examEndAt   DateTime? @map("exam_end_at")
+  version     Int       @default(1)
+  deletedAt   DateTime? @map("deleted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  group VpnGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+
+  @@index([groupName])
+  @@index([isActive, deletedAt, examStartAt, examEndAt])
+  @@map("vpn_accounts")
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  actorId    Int?     @map("actor_id")
+  action     String   @db.VarChar(64)
+  resource   String   @db.VarChar(64)
+  resourceId String?  @map("resource_id") @db.VarChar(64)
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([resource, resourceId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+/// Pemetaan read/monitoring tabel standar FreeRADIUS PostgreSQL (`radacct`).
+model RadAcct {
+  radAcctId           BigInt    @id @default(autoincrement()) @map("radacctid")
+  acctSessionId       String    @map("acctsessionid") @db.Text
+  acctUniqueId        String    @unique @map("acctuniqueid") @db.Text
+  username            String?   @db.Text
+  realm               String?   @db.Text
+  nasIpAddress        String    @map("nasipaddress") @db.Inet
+  nasPortId           String?   @map("nasportid") @db.Text
+  nasPortType         String?   @map("nasporttype") @db.Text
+  acctStartTime       DateTime? @map("acctstarttime") @db.Timestamptz(6)
+  acctUpdateTime      DateTime? @map("acctupdatetime") @db.Timestamptz(6)
+  acctStopTime        DateTime? @map("acctstoptime") @db.Timestamptz(6)
+  acctInterval        BigInt?   @map("acctinterval")
+  acctSessionTime     BigInt?   @map("acctsessiontime")
+  acctAuthentic       String?   @map("acctauthentic") @db.Text
+  connectInfoStart    String?   @map("connectinfo_start") @db.Text
+  connectInfoStop     String?   @map("connectinfo_stop") @db.Text
+  acctInputOctets     BigInt?   @map("acctinputoctets")
+  acctOutputOctets    BigInt?   @map("acctoutputoctets")
+  calledStationId     String?   @map("calledstationid") @db.Text
+  callingStationId    String?   @map("callingstationid") @db.Text
+  acctTerminateCause  String?   @map("acctterminatecause") @db.Text
+  serviceType         String?   @map("servicetype") @db.Text
+  framedProtocol      String?   @map("framedprotocol") @db.Text
+  framedIpAddress     String?   @map("framedipaddress") @db.Inet
+  framedIpv6Address   String?   @map("framedipv6address") @db.Inet
+  framedIpv6Prefix    String?   @map("framedipv6prefix") @db.Inet
+  framedInterfaceId   String?   @map("framedinterfaceid") @db.Text
+  delegatedIpv6Prefix String?   @map("delegatedipv6prefix") @db.Inet
+  class               String?   @db.Text
+
+  @@index([username])
+  @@index([acctStartTime])
+  @@index([acctStopTime])
+  @@map("radacct")
+}
+
+/// Pemetaan read/monitoring tabel standar FreeRADIUS PostgreSQL (`radpostauth`).
+model RadPostAuth {
+  id               BigInt   @id @default(autoincrement())
+  username         String   @db.Text
+  pass             String?  @db.Text
+  reply            String?  @db.Text
+  calledStationId  String?  @map("calledstationid") @db.Text
+  callingStationId String?  @map("callingstationid") @db.Text
+  authDate         DateTime @default(now()) @map("authdate") @db.Timestamptz(6)
+  class            String?  @db.Text
+
+  @@index([username])
+  @@index([authDate])
+  @@map("radpostauth")
+}
