@@ -17,5 +17,11 @@ for var in DATABASE_URL JWT_ACCESS_SECRET JWT_REFRESH_SECRET; do
   fi
 done
 
+# Jalankan seeder idempotent secara otomatis saat container start (matikan via RUN_SEED=false)
+if [ "${RUN_SEED:-true}" = "true" ]; then
+  echo "[entrypoint] Menjalankan seeder database (idempotent)..."
+  ./node_modules/.bin/tsx /app/prisma/seed.ts
+fi
+
 # Jalankan Next.js standalone melalui PM2 di foreground
 exec pm2-runtime start /app/ecosystem.config.cjs --env production
