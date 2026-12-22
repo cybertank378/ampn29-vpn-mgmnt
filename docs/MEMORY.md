@@ -21,6 +21,7 @@
 - Kredensial siswa tidak boleh ditulis di `.env`. Gunakan `vpn_accounts` di PostgreSQL dengan hash `NT-Password` (`js-md4`).
 - Aplikasi ujian (`smpn29-cbt-app`) belum di-deploy; pengujian jalur HTTP Traefik bisa memakai container dummy `traefik/whoami`.
 - Hindari menyimpan kredensial/password uji asli ke dalam dokumen maupun log Git.
+- **Aturan Branch Git (`main` vs `dev`):** Branch `main` tidak menyertakan file `*.md` kecuali `README.md` (dilindungi `.gitignore` di `main`), sedangkan `dev` menyertakan seluruh dokumentasi `*.md`. Saat melakukan merge dari `dev` ke `main` di masa mendatang, berhati-hatilah karena Git merge akan ikut membawa kembali file `*.md` yang ada di `dev`. Gunakan PR/cherry-pick atau pastikan filter path tetap menjaga aturan branch `main`.
 
 ## Status Bootstrap Aplikasi (`smpn29-vpn-mgmt`)
 - **Fase 1A selesai (2026-12-22):** Next.js `16.5.3` + React `19.3.1` + Tailwind CSS `4.3.3` + TypeScript strict (`noUncheckedIndexedAccess: true`), Biome `2.4.2` (`noExplicitAny`, `noBarrelFile`, `noDangerouslySetInnerHtml`, `noStaticOnlyClass`), `next.config.ts` (`output: "standalone"`, `poweredByHeader: false`), `prisma.config.ts` (Prisma `7.10.1` + `@prisma/adapter-pg`), `vitest.config.ts` (`vitest@4.1.12`), `.env.example`, `.gitignore`, `cleanTree.ps1`, struktur folder Hexagonal + Atomic Design, serta Husky `9.1.7` + Commitlint (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`, `ci:`).
