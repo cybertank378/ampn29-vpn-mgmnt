@@ -1,13 +1,18 @@
-# Stage 1: Install dependencies
-FROM node:22-alpine AS deps
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
+# =============================================================================
+# SMPN 29 VPN Admin (ampn29-vpn-mgmnt) — Multi-Stage Dockerfile (Node 24 + PM2)
+# =============================================================================
+ARG NODE_VERSION=24
 
+FROM node:${NODE_VERSION}-alpine AS base
+WORKDIR /app
+RUN apk add --no-cache libc6-compat openssl
+
+FROM base AS deps
+RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Stage 2: Build Next.js standalone + Prisma client
-FROM node:22-alpine AS builder
+FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -17,27 +22,36 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV DATABASE_URL="postgresql://placeholder:placeholder@localhost:5432/vpn_db?schema=public"
 RUN npx prisma generate && npm run build
 
-# Stage 3: Minimal production runner (non-root)
-FROM node:22-alpine AS runner
+FROM node:${NODE_VERSION}-alpine AS runner
 WORKDIR /app
+
+RUN apk add --no-cache libc6-compat openssl wget curl bash nano \
+    && npm install -g pm2 \
+    && addgroup --system --gid 1001 nodejs \
+    && adduser --system --uid 1001 nextjs \
+    && mkdir -p /app/logs /app/storage /home/nextjs/.pm2 \
+    && chown -R nextjs:nodejs /app/logs /app/storage /home/nextjs/.pm2
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
-ENV PORT=3000
+ENV PORT=3002
 ENV HOSTNAME="0.0.0.0"
 ENV STORAGE_DIR="/app/storage"
+ENV PM2_HOME="/home/nextjs/.pm2"
 
-RUN addgroup --system --gid 1001 nodejs \
-    && adduser --system --uid 1001 nextjs \
-    && mkdir -p /app/storage \
-    && chown -R nextjs:nodejs /app/storage
-
-COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --chown=nextjs:nodejs ecosystem.config.cjs ./ecosystem.config.cjs
+COPY --chown=nextjs:nodejs entrypoint.sh /entrypoint.sh
+
+RUN sed -i 's/\r$//' /entrypoint.sh && chmod +x /entrypoint.sh
 
 USER nextjs
 
-EXPOSE 3000
+EXPOSE 3002
 
-CMD ["node", "server.js"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=30s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:3002/login >/dev/null || exit 1
+
+ENTRYPOINT ["/entrypoint.sh"]

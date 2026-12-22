@@ -35,12 +35,16 @@ export default function SelectableListItem({
       className={clsx(
         "w-full rounded-xl border p-3.5 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/40",
-        active ? "border-[#16734f] bg-[#eef8f2]" : "border-[#e2e8f0] bg-white hover:bg-[#f8fafc]",
+        active
+          ? "border-[#16734f] bg-[#eef8f2]"
+          : "border-[#e2e8f0] bg-white hover:bg-[#f8fafc]",
         className,
       )}
     >
       <p className="truncate text-sm font-bold text-[#172b24]">{title}</p>
-      {subtitle ? <p className="mt-0.5 text-xs text-[#64748b]">{subtitle}</p> : null}
+      {subtitle ? (
+        <p className="mt-0.5 text-xs text-[#64748b]">{subtitle}</p>
+      ) : null}
       {meta ? <div className="mt-2">{meta}</div> : null}
     </button>
   );

@@ -69,7 +69,8 @@ function resolveLimitByWidth(
 }
 
 const containerStyles: Record<TabsVariant, string> = {
-  underline: "flex w-full min-w-0 max-w-full items-stretch gap-1 border-b border-[#e2e8f0]",
+  underline:
+    "flex w-full min-w-0 max-w-full items-stretch gap-1 border-b border-[#e2e8f0]",
   card: "flex w-full min-w-0 max-w-full items-stretch gap-2 sm:gap-2.5",
   soft: "flex w-full min-w-0 max-w-full items-stretch gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 p-1.5 sm:gap-2 sm:p-2",
 };
@@ -279,7 +280,10 @@ export default function Tabs<T extends string = string>({
   };
 
   return (
-    <div ref={rootRef} className={clsx("relative w-full min-w-0 max-w-full", className)}>
+    <div
+      ref={rootRef}
+      className={clsx("relative w-full min-w-0 max-w-full", className)}
+    >
       <div
         role="tablist"
         aria-label={ariaLabel}

@@ -9,11 +9,23 @@
 import clsx from "clsx";
 import type React from "react";
 
-export type BadgeColor = "primary" | "secondary" | "success" | "warning" | "error" | "info";
+export type BadgeColor =
+  | "primary"
+  | "secondary"
+  | "success"
+  | "warning"
+  | "error"
+  | "info";
 
 export type BadgeStyleVariant = "soft" | "filled" | "outline";
 
-export type BadgeVariant = BadgeStyleVariant | "active" | "neutral" | "danger" | "warning" | "info";
+export type BadgeVariant =
+  | BadgeStyleVariant
+  | "active"
+  | "neutral"
+  | "danger"
+  | "warning"
+  | "info";
 
 //////////////////////////////////////////////////////////////
 // PROPS
@@ -98,10 +110,14 @@ export function Badge({
 
   className,
 }: BadgeProps) {
-  const isNativeVariant = variant === "soft" || variant === "filled" || variant === "outline";
+  const isNativeVariant =
+    variant === "soft" || variant === "filled" || variant === "outline";
   const resolvedVariant = isNativeVariant ? variant : "soft";
   const resolvedColor =
-    color ?? (isNativeVariant ? "secondary" : (LEGACY_VARIANT_COLOR[variant] ?? "secondary"));
+    color ??
+    (isNativeVariant
+      ? "secondary"
+      : (LEGACY_VARIANT_COLOR[variant] ?? "secondary"));
 
   return (
     <span

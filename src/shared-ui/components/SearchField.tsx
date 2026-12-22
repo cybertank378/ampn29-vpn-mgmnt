@@ -4,7 +4,13 @@
 
 import clsx from "clsx";
 import { Search, X } from "lucide-react";
-import { type ChangeEvent, type KeyboardEvent, useEffect, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type KeyboardEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 
 import Button from "@/shared-ui/components/Button";
 
@@ -205,7 +211,10 @@ export default function SearchField({
     >
       <Search
         size={isSubtle ? 15 : 18}
-        className={clsx("shrink-0", isSubtle ? "text-slate-400" : "text-gray-500")}
+        className={clsx(
+          "shrink-0",
+          isSubtle ? "text-slate-400" : "text-gray-500",
+        )}
         aria-hidden="true"
       />
 

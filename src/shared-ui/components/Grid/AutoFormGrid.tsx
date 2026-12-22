@@ -64,7 +64,9 @@ export default function AutoFormGrid<T extends object>({
               <SelectField
                 label={field.label}
                 value={String(form[name] ?? "")}
-                onChange={(e) => onChangeAction(name, e.target.value as T[typeof name])}
+                onChange={(e) =>
+                  onChangeAction(name, e.target.value as T[typeof name])
+                }
               >
                 {field.options.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -84,7 +86,9 @@ export default function AutoFormGrid<T extends object>({
               label={field.label}
               value={String(form[name] ?? "")}
               error={errors[name]}
-              onChange={(e) => onChangeAction(name, e.target.value as T[typeof name])}
+              onChange={(e) =>
+                onChangeAction(name, e.target.value as T[typeof name])
+              }
             />
           </div>
         );

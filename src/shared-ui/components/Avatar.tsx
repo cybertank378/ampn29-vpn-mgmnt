@@ -51,7 +51,12 @@ function getInitials(rawName: unknown): string {
   return `${firstInitial}${lastInitial}`.toUpperCase();
 }
 
-export const Avatar: FC<AvatarProps> = ({ name, image, size = "md", className = "" }) => {
+export const Avatar: FC<AvatarProps> = ({
+  name,
+  image,
+  size = "md",
+  className = "",
+}) => {
   const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
 
   const safeName = toSafeText(name);

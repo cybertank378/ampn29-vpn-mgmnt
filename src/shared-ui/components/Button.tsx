@@ -6,7 +6,11 @@ import { Slot } from "@radix-ui/react-slot";
 
 import clsx from "clsx";
 import type { LucideIcon } from "lucide-react";
-import { type ButtonHTMLAttributes, isValidElement, type ReactNode } from "react";
+import {
+  type ButtonHTMLAttributes,
+  isValidElement,
+  type ReactNode,
+} from "react";
 
 //////////////////////////////////////////////////////////////
 // TYPES
@@ -112,9 +116,11 @@ const colorMap: Record<Color, Record<StyleVariant, string>> = {
     filled:
       "bg-emerald-600 text-white hover:bg-emerald-700 active:bg-emerald-800 focus:ring-emerald-400",
 
-    label: "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 active:bg-emerald-300",
+    label:
+      "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 active:bg-emerald-300",
 
-    outline: "border border-emerald-600 text-emerald-600 hover:bg-emerald-50 active:bg-emerald-100",
+    outline:
+      "border border-emerald-600 text-emerald-600 hover:bg-emerald-50 active:bg-emerald-100",
 
     text: "text-emerald-600 hover:bg-emerald-50 active:bg-emerald-100",
 
@@ -122,11 +128,13 @@ const colorMap: Record<Color, Record<StyleVariant, string>> = {
   },
 
   secondary: {
-    filled: "bg-slate-600 text-white hover:bg-slate-700 active:bg-slate-800 focus:ring-slate-400",
+    filled:
+      "bg-slate-600 text-white hover:bg-slate-700 active:bg-slate-800 focus:ring-slate-400",
 
     label: "bg-slate-200 text-slate-700 hover:bg-slate-300 active:bg-slate-400",
 
-    outline: "border border-slate-500 text-slate-600 hover:bg-slate-100 active:bg-slate-200",
+    outline:
+      "border border-slate-500 text-slate-600 hover:bg-slate-100 active:bg-slate-200",
 
     text: "text-slate-600 hover:bg-slate-100 active:bg-slate-200",
 
@@ -134,11 +142,13 @@ const colorMap: Record<Color, Record<StyleVariant, string>> = {
   },
 
   error: {
-    filled: "bg-red-500 text-white hover:bg-red-600 active:bg-red-700 focus:ring-red-400",
+    filled:
+      "bg-red-500 text-white hover:bg-red-600 active:bg-red-700 focus:ring-red-400",
 
     label: "bg-red-100 text-red-600 hover:bg-red-200 active:bg-red-300",
 
-    outline: "border border-red-500 text-red-500 hover:bg-red-50 active:bg-red-100",
+    outline:
+      "border border-red-500 text-red-500 hover:bg-red-50 active:bg-red-100",
 
     text: "text-red-500 hover:bg-red-50 active:bg-red-100",
 
@@ -149,9 +159,11 @@ const colorMap: Record<Color, Record<StyleVariant, string>> = {
     filled:
       "bg-orange-600 text-white hover:bg-orange-700 active:bg-orange-800 focus:ring-orange-400",
 
-    label: "bg-orange-100 text-orange-700 hover:bg-orange-200 active:bg-orange-300",
+    label:
+      "bg-orange-100 text-orange-700 hover:bg-orange-200 active:bg-orange-300",
 
-    outline: "border border-orange-600 text-orange-600 hover:bg-orange-50 active:bg-orange-100",
+    outline:
+      "border border-orange-600 text-orange-600 hover:bg-orange-50 active:bg-orange-100",
 
     text: "text-orange-600 hover:bg-orange-50 active:bg-orange-100",
 
@@ -159,11 +171,13 @@ const colorMap: Record<Color, Record<StyleVariant, string>> = {
   },
 
   info: {
-    filled: "bg-cyan-500 text-white hover:bg-cyan-600 active:bg-cyan-700 focus:ring-cyan-400",
+    filled:
+      "bg-cyan-500 text-white hover:bg-cyan-600 active:bg-cyan-700 focus:ring-cyan-400",
 
     label: "bg-cyan-100 text-cyan-600 hover:bg-cyan-200 active:bg-cyan-300",
 
-    outline: "border border-cyan-500 text-cyan-500 hover:bg-cyan-50 active:bg-cyan-100",
+    outline:
+      "border border-cyan-500 text-cyan-500 hover:bg-cyan-50 active:bg-cyan-100",
 
     text: "text-cyan-500 hover:bg-cyan-50 active:bg-cyan-100",
 
@@ -171,11 +185,13 @@ const colorMap: Record<Color, Record<StyleVariant, string>> = {
   },
 
   success: {
-    filled: "bg-green-500 text-white hover:bg-green-600 active:bg-green-700 focus:ring-green-400",
+    filled:
+      "bg-green-500 text-white hover:bg-green-600 active:bg-green-700 focus:ring-green-400",
 
     label: "bg-green-100 text-green-600 hover:bg-green-200 active:bg-green-300",
 
-    outline: "border border-green-500 text-green-500 hover:bg-green-50 active:bg-green-100",
+    outline:
+      "border border-green-500 text-green-500 hover:bg-green-50 active:bg-green-100",
 
     text: "text-green-500 hover:bg-green-50 active:bg-green-100",
 
@@ -187,7 +203,10 @@ const colorMap: Record<Color, Record<StyleVariant, string>> = {
 // COMPONENT
 //////////////////////////////////////////////////////////////
 
-function renderIconNode(icon: LucideIcon | ReactNode, iconSize: number): ReactNode {
+function renderIconNode(
+  icon: LucideIcon | ReactNode,
+  iconSize: number,
+): ReactNode {
   if (!icon) return null;
   if (isValidElement(icon)) return icon;
   const IconComp = icon as LucideIcon;
@@ -237,7 +256,11 @@ export default function Button({
           ? "filled"
           : variant;
   const resolvedColor =
-    variant === "danger" ? "error" : variant === "secondary" ? "secondary" : color;
+    variant === "danger"
+      ? "error"
+      : variant === "secondary"
+        ? "secondary"
+        : color;
   //////////////////////////////////////////////////////////////
   // COMPONENT
   //////////////////////////////////////////////////////////////
