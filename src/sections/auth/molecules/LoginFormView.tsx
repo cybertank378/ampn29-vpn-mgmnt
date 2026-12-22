@@ -1,5 +1,6 @@
 "use client";
 
+import { Lock, User } from "lucide-react";
 import { type KeyboardEvent, useCallback, useState } from "react";
 import { AuthErrorAlert } from "@/sections/auth/atoms/AuthErrorAlert";
 import {
@@ -52,8 +53,10 @@ export function LoginFormView({
         label="Username"
         name="username"
         type="text"
+        size="lg"
         autoComplete="username"
         placeholder="admin_it"
+        leftIcon={User}
         value={username}
         error={fieldErrors.username}
         onChange={(event) => setUsername(event.target.value)}
@@ -65,9 +68,11 @@ export function LoginFormView({
         label="Password"
         name="password"
         type="password"
+        size="lg"
         enablePasswordToggle
         autoComplete="current-password"
-        placeholder="••••••••"
+        placeholder="Masukkan password"
+        leftIcon={Lock}
         value={password}
         error={fieldErrors.password}
         onChange={(event) => setPassword(event.target.value)}
@@ -81,7 +86,7 @@ export function LoginFormView({
         type="button"
         disabled={isLoading}
         onClick={() => void handleSubmit()}
-        className="w-full"
+        className="h-11 w-full rounded-xl text-sm font-semibold shadow-xs"
       >
         {isLoading ? "Memverifikasi..." : "Masuk ke Dashboard"}
       </ActionButton>

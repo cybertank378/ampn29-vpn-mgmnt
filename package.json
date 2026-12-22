@@ -15,6 +15,13 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:seed": "prisma db seed",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:seed:dev": "tsx prisma/seed-dev-accounts.ts",
+    "db:seed:admin": "tsx prisma/seed/seed-admin.ts",
+    "db:backup": "tsx prisma/seed/backup-db.ts",
+    "db:restore": "tsx prisma/seed/restore-db.ts",
     "prepare": "husky"
   },
   "dependencies": {
