@@ -39,9 +39,14 @@ ENV HOSTNAME="0.0.0.0"
 ENV STORAGE_DIR="/app/storage"
 ENV PM2_HOME="/home/nextjs/.pm2"
 
+COPY --from=deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+COPY --from=builder --chown=nextjs:nodejs /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder --chown=nextjs:nodejs /app/tsconfig.json ./tsconfig.json
+COPY --from=builder --chown=nextjs:nodejs /app/src/generated ./src/generated
 COPY --chown=nextjs:nodejs ecosystem.config.cjs ./ecosystem.config.cjs
 COPY --chown=nextjs:nodejs entrypoint.sh /entrypoint.sh
 

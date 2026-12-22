@@ -45,6 +45,7 @@ yarn-error.log*
 /storage/
 
 # Real participant CSV exports & SQL dumps
+/backups/
 *.csv
 !**/templates/*.csv
 *.sql
