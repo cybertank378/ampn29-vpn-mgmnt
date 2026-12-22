@@ -39,3 +39,10 @@
 - **Konteks:** Aplikasi ujian dan VPN berada pada VM `Docker-Host` yang sama (`192.168.100.244`). IP internal container bersifat dinamis dan port aplikasi (`4000`) bukan port standar HTTP/HTTPS.
 - **Keputusan:** `smpn29-vpn-dns` mengarahkan `ujian.smpn29jkt.sch.id` ke **`192.168.100.244`** agar trafik siswa masuk ke `dokploy-traefik:80/443` dan memanfaatkan load balancer Dokploy tanpa memutar keluar ke Cloudflare.
 - **Konsekuensi:** Latensi ujian sangat rendah; perlu memastikan IP `192.168.100.244` dikonfigurasi statis pada VM Debian.
+
+## ADR-007: Healthcheck Liveness `/api/health` & Profile Compose `ops`
+- **Tanggal:** 2026-12-23
+- **Status:** Accepted
+- **Konteks:** Healthcheck container sebelumnya menargetkan `/login` sehingga tidak memisahkan status liveness proses web dari rendering halaman UI, dan utilitas seed/backup membutuhkan runtime `tsx` + `prisma/`.
+- **Keputusan:** Menyediakan `GET /api/health` (HTTP `200`, `Cache-Control: no-store`, tanpa koneksi DB atau informasi internal) sebagai target `HEALTHCHECK` di port `3002`, serta menambahkan profile Compose opsional `ops` (`vpn-admin-ops`) untuk operasi seed/backup/restore satu kali di `smpn29-db-network`.
+- **Konsekuensi:** Restart PostgreSQL sesaat tidak memicu restart loop container Next.js; utilitas operasional tetap terisolasi dari startup default `up -d`.

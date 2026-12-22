@@ -48,6 +48,7 @@ Login hanya memakai **`username` + `password`** (tanpa registrasi, `verify-email
 
 | Method | Endpoint | Akses | Deskripsi |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Publik | Liveness probe ringan (`{ status: "ok", timestamp }`, `Cache-Control: no-store`, tanpa detail internal/env) |
 | `POST` | `/api/auth/login` | Publik | Login admin via `username` + password (Argon2id), set cookie `HttpOnly` |
 | `POST` | `/api/auth/logout` | Admin | Cabut refresh token aktif & hapus cookie sesi |
 | `POST` | `/api/auth/refresh-token` | Cookie + CSRF | Rotasi access & refresh token SHA-256 |

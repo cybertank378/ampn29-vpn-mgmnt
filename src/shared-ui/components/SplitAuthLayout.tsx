@@ -78,8 +78,11 @@ export function SplitAuthLayout({ children }: SplitAuthLayoutProps) {
 
         <div className="relative z-10 flex items-center justify-between border-t border-slate-800 pt-6 text-xs text-slate-400">
           <span className="inline-flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            Gateway IKEv2 Aktif
+            <ShieldCheck
+              className="h-3.5 w-3.5 text-teal-400"
+              aria-hidden="true"
+            />
+            Manajemen Akses IKEv2
           </span>
           <span className="font-mono text-slate-300 tabular-nums">
             vpn.smpn29jkt.sch.id

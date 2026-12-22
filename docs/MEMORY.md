@@ -1,7 +1,7 @@
 # MEMORY.md — Status Berjalan & Konteks Proyek
 
-- **Terakhir Diperbarui:** 2026-12-22
-- **Fase Aktif:** Fase 1 — Fondasi Next.js `16.5.3`, Prisma `vpn_db`, dan integrasi FreeRADIUS.
+- **Terakhir Diperbarui:** 2026-12-23
+- **Fase Aktif:** Audit produksi dashboard admin (`vpn-admin.smpn29jkt.sch.id`, port `3002`), migrasi backend VPN ke StrongSwan + FreeRADIUS dikerjakan terpisah setelah dashboard terverifikasi.
 
 ## Status Infrastruktur yang Sudah Terverifikasi
 - **Host Virtualisasi:** Windows Server 2019 + VM Debian (`Docker-Host`, IP LAN `192.168.100.244`) di Hyper-V.

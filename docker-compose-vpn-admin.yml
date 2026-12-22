@@ -54,11 +54,36 @@ services:
       - "traefik.http.routers.smpn29-vpn-admin.service=smpn29-vpn-admin-svc"
       - "traefik.http.services.smpn29-vpn-admin-svc.loadbalancer.server.port=3002"
     healthcheck:
-      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1:3002/login >/dev/null || exit 1" ]
+      test: [ "CMD-SHELL", "wget -qO- http://127.0.0.1:3002/api/health >/dev/null || exit 1" ]
       interval: 15s
       timeout: 5s
       retries: 3
       start_period: 30s
+
+  vpn-admin-ops:
+    profiles: ["ops"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: builder
+      args:
+        NODE_VERSION: "24"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - DATABASE_URL=${DATABASE_URL:?DATABASE_URL wajib diisi di .env atau tab Environment Dokploy}
+      - SEED_SUPER_ADMIN_USERNAME=${SEED_SUPER_ADMIN_USERNAME:-}
+      - SEED_SUPER_ADMIN_EMAIL=${SEED_SUPER_ADMIN_EMAIL:-}
+      - SEED_SUPER_ADMIN_NAME=${SEED_SUPER_ADMIN_NAME:-}
+      - SEED_SUPER_ADMIN_PASSWORD=${SEED_SUPER_ADMIN_PASSWORD:-}
+    volumes:
+      - ./backups:/app/backups
+    networks:
+      - smpn29-db-network
+    working_dir: /app
+    entrypoint: ["./node_modules/.bin/tsx"]
+    command: ["prisma/seed.ts"]
 
 volumes:
   vpn_admin_storage:
