@@ -34,10 +34,6 @@ yarn-error.log*
 .env.*
 !.env.example
 
-# Internal markdown docs (excluded from main branch)
-*.md
-!README.md
-
 # Sensitive certificates, keys & private storage
 /certificates/
 *.key
