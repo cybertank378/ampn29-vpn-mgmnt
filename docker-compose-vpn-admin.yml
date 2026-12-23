@@ -38,6 +38,8 @@ services:
       - SEED_SUPER_ADMIN_NAME=${SEED_SUPER_ADMIN_NAME:-}
       - SEED_SUPER_ADMIN_PASSWORD=${SEED_SUPER_ADMIN_PASSWORD:-}
       - VPN_SERVER_HOST=${VPN_SERVER_HOST:-vpn.smpn29jkt.sch.id}
+      - VPN_REMOTE_ID=${VPN_REMOTE_ID:-vpn.smpn29jkt.sch.id}
+      - VPN_CA_CERT_PATH=${VPN_CA_CERT_PATH:-/app/certs/ca.crt}
       - VPN_DNS_WHITELIST_TARGET_IP=${VPN_DNS_WHITELIST_TARGET_IP:-192.168.100.244}
     volumes:
       - vpn_admin_storage:/app/storage

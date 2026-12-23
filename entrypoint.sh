@@ -17,10 +17,23 @@ for var in DATABASE_URL JWT_ACCESS_SECRET JWT_REFRESH_SECRET; do
   fi
 done
 
-# Jalankan seeder idempotent secara otomatis saat container start (matikan via RUN_SEED=false)
+# Jalankan seeder idempotent dengan retry ringan (matikan via RUN_SEED=false)
 if [ "${RUN_SEED:-true}" = "true" ]; then
   echo "[entrypoint] Menjalankan seeder database (idempotent)..."
-  ./node_modules/.bin/tsx /app/prisma/seed.ts
+  seed_ok=0
+  attempt=1
+  while [ "$attempt" -le 5 ]; do
+    if ./node_modules/.bin/tsx /app/prisma/seed.ts; then
+      seed_ok=1
+      break
+    fi
+    echo "[entrypoint] Seeder gagal pada percobaan $attempt/5, mencoba ulang dalam 2 detik..."
+    attempt=$((attempt + 1))
+    sleep 2
+  done
+  if [ "$seed_ok" -ne 1 ]; then
+    echo "[entrypoint] WARNING: Seeder tidak berhasil setelah 5 percobaan. Aplikasi tetap dijalankan."
+  fi
 fi
 
 # Jalankan Next.js standalone melalui PM2 di foreground

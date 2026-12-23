@@ -7,7 +7,9 @@ import { Stack } from "@/shared-ui/components/Stack";
 
 export interface VpnAccountDetailHeaderViewProps {
   readonly account: VpnAccountResponseDTO | null;
+  readonly isExpired: boolean;
   readonly onBack: () => void;
+  readonly onExtendSession: () => void;
   readonly onEdit: () => void;
   readonly onDelete: () => void;
   readonly onRestore: () => void;
@@ -15,7 +17,9 @@ export interface VpnAccountDetailHeaderViewProps {
 
 export function VpnAccountDetailHeaderView({
   account,
+  isExpired,
   onBack,
+  onExtendSession,
   onEdit,
   onDelete,
   onRestore,
@@ -23,10 +27,18 @@ export function VpnAccountDetailHeaderView({
   return (
     <Stack direction="row" justify="between" align="center" wrap>
       <Heading level={1}>Detail Akun VPN Siswa</Heading>
-      <Stack direction="row" gap="2">
+      <Stack direction="row" gap="2" wrap>
         <ActionButton variant="secondary" onClick={onBack}>
           Kembali
         </ActionButton>
+        {account && !account.deletedAt ? (
+          <ActionButton
+            variant={isExpired ? "primary" : "secondary"}
+            onClick={onExtendSession}
+          >
+            {isExpired ? "Perpanjang Sesi (Kadaluarsa)" : "Perbarui Sesi"}
+          </ActionButton>
+        ) : null}
         {account && !account.deletedAt ? (
           <ActionButton onClick={onEdit}>Ubah Akun</ActionButton>
         ) : null}
