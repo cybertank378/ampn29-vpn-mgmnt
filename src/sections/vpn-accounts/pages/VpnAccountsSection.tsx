@@ -105,11 +105,19 @@ export function VpnAccountsSection() {
             FreeRADIUS.
           </Text>
         </Stack>
-        <ActionButton
-          onClick={() => router.push("/dashboard/vpn-accounts/create")}
-        >
-          Tambah Akun Siswa
-        </ActionButton>
+        <Stack direction="row" gap="3" wrap>
+          <ActionButton
+            variant="secondary"
+            onClick={() => router.push("/dashboard/vpn-accounts/import")}
+          >
+            Import Excel
+          </ActionButton>
+          <ActionButton
+            onClick={() => router.push("/dashboard/vpn-accounts/create")}
+          >
+            Tambah Akun Siswa
+          </ActionButton>
+        </Stack>
       </Stack>
 
       {summary ? (

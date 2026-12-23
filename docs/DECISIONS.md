@@ -46,3 +46,10 @@
 - **Konteks:** Healthcheck container sebelumnya menargetkan `/login` sehingga tidak memisahkan status liveness proses web dari rendering halaman UI, dan utilitas seed/backup membutuhkan runtime `tsx` + `prisma/`.
 - **Keputusan:** Menyediakan `GET /api/health` (HTTP `200`, `Cache-Control: no-store`, tanpa koneksi DB atau informasi internal) sebagai target `HEALTHCHECK` di port `3002`, serta menambahkan profile Compose opsional `ops` (`vpn-admin-ops`) untuk operasi seed/backup/restore satu kali di `smpn29-db-network`.
 - **Konsekuensi:** Restart PostgreSQL sesaat tidak memicu restart loop container Next.js; utilitas operasional tetap terisolasi dari startup default `up -d`.
+
+## ADR-008: Import Akun VPN Excel (`.xlsx`) Menggunakan `exceljs` In-Memory & Dua Tahap
+- **Tanggal:** 2026-12-23
+- **Status:** Accepted
+- **Konteks:** Admin membutuhkan impor massal akun VPN siswa (hingga 2.000 baris) dari Excel tanpa mengorbankan keamanan kredensial siswa atau kerentanan parsing legacy `xlsx`.
+- **Keputusan:** Menggunakan **`exceljs`** (pure JS, tanpa kompilasi native di `node:24-alpine`, ditambahkan ke `serverExternalPackages`), parsing `Buffer` sepenuhnya in-memory (tidak menulis file ke `/app/storage`), validasi ekstensi `.xlsx` + magic bytes ZIP OOXML (`50 4B 03 04`) + batas 5 MB / 2.000 baris, dua tahap (`Preview` → `Commit` dengan verifikasi `fileSha256`), eksekusi batch 50 baris *partial success*, sanitasi formula injection (`=`, `+`, `-`, `@`, `\t`, `\r`), serta blokir header `__proto__`/`constructor`/`prototype`.
+- **Konsekuensi:** File siswa/password tidak pernah tertinggal di disk; kegagalan 1 baris tidak membatalkan baris valid lainnya; password sementara (CSPRNG) hanya dikembalikan sekali dalam memori sesi untuk diunduh admin.
