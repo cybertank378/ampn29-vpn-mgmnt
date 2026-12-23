@@ -63,6 +63,11 @@ Login hanya memakai **`username` + `password`** (tanpa registrasi, `verify-email
 | `PATCH` | `/api/vpn-accounts/[id]` | Admin | Update parsial, toggle aktif/nonaktif, atau reset password (wajib kirim `version`) |
 | `DELETE` | `/api/vpn-accounts/[id]` | Admin | Soft-delete (`deleted_at = NOW()`, `is_active = false`) |
 | `PATCH` | `/api/vpn-accounts/[id]/restore` | Admin | Restore akun soft-deleted (tetap nonaktif sampai diaktifkan manual) |
+| `GET` | `/api/vpn-accounts/import/template` | Admin (`vpn-accounts:write`) | Unduh template `.xlsx` 2 sheet (`Data Akun` + `Petunjuk & Referensi` daftar `vpn_groups` aktif), header `nosniff` & `no-store` |
+| `POST` | `/api/vpn-accounts/import/preview` | Admin + CSRF | Validasi & dry-run `multipart/form-data` (`file`, `duplicateMode`: `SKIP`/`UPDATE`, `autoGeneratePassword`), tanpa menulis DB atau mengembalikan plaintext password |
+| `POST` | `/api/vpn-accounts/import` | Admin + CSRF | Eksekusi import dua tahap (re-validasi penuh di server, cek `expectedFileSha256`, batch 50 baris *partial success*, hash `NT-Password`, 1 audit log imutabel tanpa secret) |
+
+> Dokumentasi lengkap format kolom, contoh payload, kode error, dan mitigasi keamanan Import Excel tersedia di [API_VPN_ACCOUNTS_IMPORT.md](./API_VPN_ACCOUNTS_IMPORT.md).
 
 ## 5. Modul Pendukung & Monitoring RADIUS
 | Modul | Endpoint Utama | Catatan |
