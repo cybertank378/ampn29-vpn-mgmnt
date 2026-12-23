@@ -6,7 +6,7 @@
 - [x] Skema Prisma v7 (`vpn_db`), SQL `v_radcheck`, grant least-privilege, seeder awal, dan `src/libs/ntHash.ts` (TDD AAA).
 - [x] Konfigurasi `infra-vpn/` (`Dockerfile.radius`, `radius/*`, `Dockerfile.vpn`, `strongswan/entrypoint.sh`, `docker-compose.vpn.yml`).
 - [x] Fondasi `src/core/`, `src/libs/`, `src/security/`, `src/proxy.ts`, dan autentikasi admin via `username` (Argon2id + refresh token rotation).
-- [ ] Selaraskan skema `users` & modul `auth` menjadi 1 jenis admin pengelola saja (hapus endpoint publik `register`, `verify-email`, `forgot-password`, `reset-password` bila disetujui).
+- [x] Selaraskan skema `users` & modul `auth` menjadi 1 jenis admin pengelola saja (endpoint publik `register`, `verify-email`, `forgot-password`, `reset-password` sudah dihapus; hanya `login`, `logout`, `refresh-token`).
 - [ ] Terbitkan sertifikat TLS `vpn.smpn29jkt.sch.id` (Certbot DNS-01 Cloudflare), jalankan migrasi Prisma, impor `schema.sql` FreeRADIUS, dan uji `radtest -t mschap`.
 
 ## Fase 2 — Kelola Akses VPN Siswa (Inti)

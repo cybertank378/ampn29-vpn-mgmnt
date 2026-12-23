@@ -1,5 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { err, ok } from "@/core/base/Result";
+import { NotFoundError } from "@/core/errors/AppError";
 import { handleZodError } from "@/core/errors/handleZodError";
+import { toHttpResponse } from "@/core/utils/HttpResultHandler";
 import { getIpAddress } from "@/libs/network/getIpAddress";
 import {
   buildIosMobileConfig,
@@ -9,7 +12,10 @@ import {
 } from "@/modules/vpn-accounts/domain/builders/VpnConfigBuilder";
 import { readPublicCaCertDerBase64 } from "@/modules/vpn-accounts/infrastructure/config/readPublicCaCert";
 import { PrismaVpnAccountRepository } from "@/modules/vpn-accounts/infrastructure/repo/PrismaVpnAccountRepository";
-import { vpnConfigPlatformQuerySchema } from "@/modules/vpn-accounts/infrastructure/validators/vpnConfig.validator";
+import {
+  vpnAccountIdParamSchema,
+  vpnConfigPlatformQuerySchema,
+} from "@/modules/vpn-accounts/infrastructure/validators/vpnConfig.validator";
 import { recordAuditLog } from "@/security/auditLogger";
 import { PERMISSIONS } from "@/security/Permissions";
 import { requireAuth } from "@/security/requireAuth";
@@ -26,67 +32,32 @@ export async function GET(
     permission: PERMISSIONS.VPN_ACCOUNTS_READ,
   });
   if (auth.isErr) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: auth.error.code,
-          message: auth.error.message,
-        },
-      },
-      { status: auth.error.statusCode },
-    );
+    return toHttpResponse(auth);
   }
 
-  const { id: rawId } = await context.params;
-  if (!/^\d+$/.test(rawId) || BigInt(rawId) <= BigInt(0)) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: "VALIDATION_ERROR",
-          message: "Parameter 'id' harus berupa angka bulat positif",
-        },
-      },
-      { status: 400 },
-    );
+  const rawParams = await context.params;
+  const parsedId = vpnAccountIdParamSchema.safeParse(rawParams);
+  if (!parsedId.success) {
+    return toHttpResponse(err(handleZodError(parsedId.error)));
   }
 
   const rawPlatform = request.nextUrl.searchParams.get("platform") ?? undefined;
-  const parsed = vpnConfigPlatformQuerySchema.safeParse({
+  const parsedPlatform = vpnConfigPlatformQuerySchema.safeParse({
     platform: rawPlatform,
   });
-  if (!parsed.success) {
-    const validationErr = handleZodError(parsed.error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: validationErr.code,
-          message: validationErr.message,
-          details: validationErr.details,
-        },
-      },
-      { status: 400 },
-    );
+  if (!parsedPlatform.success) {
+    return toHttpResponse(err(handleZodError(parsedPlatform.error)));
   }
 
   const repository = new PrismaVpnAccountRepository();
-  const account = await repository.findById(BigInt(rawId));
+  const account = await repository.findById(BigInt(parsedId.data.id));
   if (!account || account.deletedAt !== null) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: "NOT_FOUND",
-          message: "Akun VPN siswa tidak ditemukan",
-        },
-      },
-      { status: 404 },
+    return toHttpResponse(
+      err(new NotFoundError("Akun VPN siswa tidak ditemukan")),
     );
   }
 
-  const platform = parsed.data.platform;
+  const platform = parsedPlatform.data.platform;
   const serverHost =
     process.env.VPN_SERVER_HOST?.trim() || "vpn.smpn29jkt.sch.id";
   const remoteId = process.env.VPN_REMOTE_ID?.trim() || serverHost;
@@ -146,17 +117,10 @@ export async function GET(
     remoteId,
   });
 
-  return NextResponse.json(
-    {
-      success: true,
-      message: "Konfigurasi VPN client berhasil dimuat",
-      data: jsonConfig,
-    },
-    {
-      status: 200,
-      headers: {
-        "Cache-Control": "no-store",
-      },
-    },
-  );
+  const response = toHttpResponse(ok(jsonConfig), {
+    message: "Konfigurasi VPN client berhasil dimuat",
+  });
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  return response;
 }

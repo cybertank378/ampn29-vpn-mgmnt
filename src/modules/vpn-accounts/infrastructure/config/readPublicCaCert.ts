@@ -1,6 +1,12 @@
 import { X509Certificate } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { err, ok, type Result } from "@/core/base/Result";
+import {
+  type AppError,
+  DomainError,
+  NotFoundError,
+} from "@/core/errors/AppError";
 
 export type CaCertFormat = "pem" | "der";
 
@@ -29,40 +35,58 @@ export function validatePublicCertificatePem(content: string): boolean {
 export async function readPublicCaCertificate(
   format: CaCertFormat,
   certPath = process.env.VPN_CA_CERT_PATH,
-): Promise<Buffer | null> {
-  if (!certPath || !isSafePublicCertPath(certPath)) {
-    return null;
+): Promise<Result<Buffer, AppError>> {
+  if (!certPath || certPath.trim().length === 0) {
+    return err(
+      new NotFoundError("Sertifikat Root CA publik belum dikonfigurasi"),
+    );
+  }
+
+  if (!isSafePublicCertPath(certPath)) {
+    return err(
+      new DomainError(
+        "Konfigurasi sertifikat CA tidak valid (hanya sertifikat publik .pem/.crt yang diizinkan)",
+      ),
+    );
   }
 
   let rawContent: string;
   try {
     rawContent = await readFile(certPath, "utf8");
   } catch {
-    return null;
+    return err(
+      new NotFoundError("File sertifikat Root CA publik tidak ditemukan"),
+    );
   }
 
   if (!validatePublicCertificatePem(rawContent)) {
-    return null;
+    return err(
+      new DomainError(
+        "Isi file sertifikat Root CA tidak valid atau mengandung private key",
+      ),
+    );
   }
 
   if (format === "pem") {
-    return Buffer.from(rawContent, "utf8");
+    return ok(Buffer.from(rawContent, "utf8"));
   }
 
   try {
     const cert = new X509Certificate(rawContent);
-    return Buffer.from(cert.raw);
+    return ok(Buffer.from(cert.raw));
   } catch {
-    return null;
+    return err(
+      new DomainError("Sertifikat Root CA tidak dapat dikonversi ke DER"),
+    );
   }
 }
 
 export async function readPublicCaCertDerBase64(
   certPath = process.env.VPN_CA_CERT_PATH,
 ): Promise<string | null> {
-  const derBuffer = await readPublicCaCertificate("der", certPath);
-  if (!derBuffer) {
+  const derResult = await readPublicCaCertificate("der", certPath);
+  if (derResult.isErr) {
     return null;
   }
-  return derBuffer.toString("base64");
+  return derResult.value.toString("base64");
 }
