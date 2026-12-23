@@ -25,12 +25,12 @@ RUN npx prisma generate && npm run build
 FROM node:${NODE_VERSION}-alpine AS runner
 WORKDIR /app
 
-RUN apk add --no-cache libc6-compat openssl wget curl bash nano \
+RUN apk add --no-cache libc6-compat openssl wget git \
     && npm install -g pm2 \
     && addgroup --system --gid 1001 nodejs \
     && adduser --system --uid 1001 nextjs \
-    && mkdir -p /app/logs /app/storage /home/nextjs/.pm2 \
-    && chown -R nextjs:nodejs /app/logs /app/storage /home/nextjs/.pm2
+    && mkdir -p /app/logs /app/storage /app/certs /home/nextjs/.pm2 \
+    && chown -R nextjs:nodejs /app/logs /app/storage /app/certs /home/nextjs/.pm2
 
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
