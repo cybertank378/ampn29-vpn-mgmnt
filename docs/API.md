@@ -67,6 +67,8 @@ Login hanya memakai **`username` + `password`** (tanpa registrasi, `verify-email
 | `POST` | `/api/vpn-accounts/import/preview` | Admin + CSRF | Validasi & dry-run `multipart/form-data` (`file`, `duplicateMode`: `SKIP`/`UPDATE`, `autoGeneratePassword`), tanpa menulis DB atau mengembalikan plaintext password |
 | `POST` | `/api/vpn-accounts/import` | Admin + CSRF | Eksekusi import dua tahap (re-validasi penuh di server, cek `expectedFileSha256`, batch 50 baris *partial success*, hash `NT-Password`, 1 audit log imutabel tanpa secret) |
 
+> Dokumentasi lengkap format kolom, contoh payload, kode error, dan mitigasi keamanan Import Excel tersedia di [API_VPN_ACCOUNTS_IMPORT.md](./API_VPN_ACCOUNTS_IMPORT.md).
+
 ## 5. Modul Pendukung & Monitoring RADIUS
 | Modul | Endpoint Utama | Catatan |
 | :--- | :--- | :--- |
