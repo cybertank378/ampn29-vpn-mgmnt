@@ -3,6 +3,7 @@
 import type { VpnAccountResponseDTO } from "@/modules/vpn-accounts/domain/dto/VpnAccountDTO";
 import { VpnAccountStatusBadge } from "@/sections/vpn-accounts/atoms/VpnAccountStatusBadge";
 import { ActionButton } from "@/shared-ui/components/ActionButton";
+import Checkbox from "@/shared-ui/components/Checkbox";
 import {
   DataTable,
   type DataTableColumn,
@@ -13,6 +14,9 @@ import { Text } from "@/shared-ui/components/Text";
 export interface VpnAccountTableViewProps {
   readonly rows: readonly VpnAccountResponseDTO[];
   readonly isLoading: boolean;
+  readonly selectedIds: readonly string[];
+  readonly onToggleSelect: (id: string) => void;
+  readonly onToggleSelectAll: () => void;
   readonly onViewDetail: (id: string) => void;
   readonly onToggleActive: (row: VpnAccountResponseDTO) => void;
   readonly onQuickResetPassword: (row: VpnAccountResponseDTO) => void;
@@ -21,11 +25,41 @@ export interface VpnAccountTableViewProps {
 export function VpnAccountTableView({
   rows,
   isLoading,
+  selectedIds,
+  onToggleSelect,
+  onToggleSelectAll,
   onViewDetail,
   onToggleActive,
   onQuickResetPassword,
 }: VpnAccountTableViewProps) {
+  const selectableRows = rows.filter((row) => !row.deletedAt);
+  const allSelected =
+    selectableRows.length > 0 &&
+    selectableRows.every((row) => selectedIds.includes(row.id));
+  const someSelected =
+    !allSelected && selectableRows.some((row) => selectedIds.includes(row.id));
+
   const columns: readonly DataTableColumn<VpnAccountResponseDTO>[] = [
+    {
+      key: "select",
+      header: (
+        <Checkbox
+          aria-label="Pilih semua akun VPN"
+          checked={allSelected}
+          indeterminate={someSelected}
+          onChange={onToggleSelectAll}
+        />
+      ),
+      align: "center",
+      render: (row) => (
+        <Checkbox
+          aria-label={`Pilih akun ${row.username}`}
+          disabled={Boolean(row.deletedAt)}
+          checked={selectedIds.includes(row.id)}
+          onChange={() => onToggleSelect(row.id)}
+        />
+      ),
+    },
     {
       key: "username",
       header: "NIS (Username)",

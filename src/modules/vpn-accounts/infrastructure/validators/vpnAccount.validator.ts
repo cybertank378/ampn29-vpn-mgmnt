@@ -50,3 +50,22 @@ export const listVpnAccountsQuerySchema = z.object({
     .optional()
     .transform((v) => v === "true"),
 });
+
+export const bulkUpdateScheduleSchema = z
+  .object({
+    ids: z
+      .array(z.string().regex(/^\d+$/, "ID akun harus berupa angka positif"))
+      .min(1, "Pilih minimal 1 akun VPN siswa")
+      .max(500, "Maksimal 500 akun per pembaruan massal"),
+    examStartAt: z.coerce.date().nullable().optional(),
+    examEndAt: z.coerce.date().nullable().optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine(
+    (data) =>
+      !data.examStartAt || !data.examEndAt || data.examEndAt > data.examStartAt,
+    {
+      message: "Waktu selesai harus lebih besar dari waktu mulai",
+      path: ["examEndAt"],
+    },
+  );
