@@ -1,5 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { err } from "@/core/base/Result";
 import { handleZodError } from "@/core/errors/handleZodError";
+import { toHttpResponse } from "@/core/utils/HttpResultHandler";
 import { readPublicCaCertificate } from "@/modules/vpn-accounts/infrastructure/config/readPublicCaCert";
 import { caCertQuerySchema } from "@/modules/vpn-accounts/infrastructure/validators/vpnConfig.validator";
 
@@ -8,36 +10,15 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const parsed = caCertQuerySchema.safeParse({ format: rawFormat });
 
   if (!parsed.success) {
-    const validationErr = handleZodError(parsed.error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: validationErr.code,
-          message: validationErr.message,
-          details: validationErr.details,
-        },
-      },
-      { status: 400 },
-    );
+    return toHttpResponse(err(handleZodError(parsed.error)));
   }
 
-  const certBuffer = await readPublicCaCertificate(parsed.data.format);
-  if (!certBuffer) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: {
-          code: "NOT_FOUND",
-          message:
-            "Sertifikat Root CA publik tidak tersedia atau belum dikonfigurasi",
-        },
-      },
-      { status: 404 },
-    );
+  const certResult = await readPublicCaCertificate(parsed.data.format);
+  if (certResult.isErr) {
+    return toHttpResponse(certResult);
   }
 
-  return new NextResponse(new Uint8Array(certBuffer), {
+  return new NextResponse(new Uint8Array(certResult.value), {
     status: 200,
     headers: {
       "Content-Type": "application/x-x509-ca-cert",

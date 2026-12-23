@@ -37,7 +37,7 @@ export function AppSidebar({
 
   return (
     <aside
-      className={`flex min-h-screen shrink-0 flex-col bg-[#0F172A] text-white transition-all ${
+      className={`flex h-screen shrink-0 flex-col bg-[#0F172A] text-white transition-all ${
         collapsed ? "w-16" : "w-64"
       }`}
     >

@@ -234,11 +234,12 @@ Respons gagal:
 - **Respons (`200 OK`):** objek akun hasil restore.
 
 ### `GET /api/vpn-accounts/[id]/config`
-- **Akses:** Admin (`vpn-accounts:read`)
-- **Path Param:** `id` (BigInt positif numerik)
+- **Akses:** Admin (`vpn-accounts:read`, cookie sesi `HttpOnly`)
+- **Path Param:** `id` (BigInt positif numerik, divalidasi `vpnAccountIdParamSchema`)
 - **Query Param:** `platform` = `"ios"` | `"windows"` | `"android"` | `"flutter"`
+- **Header respons:** `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`
 - **Audit Log:** mencatat `action: "VPN_CONFIG_DOWNLOAD"`, `resource: "vpn_accounts"`, `metadata: { platform }`
-- **Respons (`200 OK`):**
+- **Respons sukses (`200 OK`):**
   - `platform=ios`: file `.mobileconfig` (`application/x-apple-aspen-config`, `attachment; filename="smpn29-<username>.mobileconfig"`) tanpa password.
   - `platform=windows`: skrip PowerShell `.ps1` (`text/plain; charset=utf-8`, `attachment; filename="smpn29-<username>.ps1"`) tanpa password.
   - `platform=android` atau `flutter`:
@@ -259,12 +260,26 @@ Respons gagal:
   }
 }
 ```
+- **Respons error:** `400 VALIDATION_ERROR` (parameter `id`/`platform` tidak valid), `401 UNAUTHORIZED`, `403 FORBIDDEN`, `404 NOT_FOUND` (akun tidak ditemukan / sudah soft-deleted).
 
 ### `GET /api/vpn-config/ca-cert`
-- **Akses:** Publik (tanpa auth/CSRF, `Cache-Control: public, max-age=3600`, `X-Content-Type-Options: nosniff`)
+- **Akses:** Publik (tanpa auth/CSRF)
+- **Header respons:** `Content-Type: application/x-x509-ca-cert`, `Content-Disposition: attachment; filename="smpn29-vpn-ca.crt"`, `Cache-Control: public, max-age=3600`, `X-Content-Type-Options: nosniff`
 - **Query Param:** `format` = `"pem"` | `"der"` (default `"pem"`)
-- **Respons (`200 OK`):** sertifikat Root CA publik (`application/x-x509-ca-cert`, `attachment; filename="smpn29-vpn-ca.crt"`). Menolak path/isi private key.
-- **Respons (`404 NOT_FOUND`):** jika `VPN_CA_CERT_PATH` belum diset atau file sertifikat tidak ditemukan.
+- **Respons sukses (`200 OK`):** byte sertifikat Root CA publik (PEM atau DER). Menolak path/isi private key.
+- **Respons error:**
+  - `400 VALIDATION_ERROR` — nilai `format` bukan `pem`/`der`.
+  - `404 NOT_FOUND` — `VPN_CA_CERT_PATH` belum diset atau file sertifikat tidak ditemukan.
+  - `422 DOMAIN_ERROR` — path/isi bukan sertifikat publik X.509 `.pem`/`.crt` yang valid (mis. mengandung `PRIVATE KEY`) atau gagal konversi DER.
+```json
+{
+  "success": false,
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Sertifikat Root CA publik belum dikonfigurasi"
+  }
+}
+```
 
 ### Import Excel Akun VPN (`/api/vpn-accounts/import/*`)
 - `GET /api/vpn-accounts/import/template` — Unduh template `.xlsx` dinamis (2 sheet).
