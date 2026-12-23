@@ -118,6 +118,27 @@ export function useVpnAccountImportApi() {
     }
   }, []);
 
+  const downloadSample = useCallback(async (): Promise<void> => {
+    setError(null);
+    try {
+      const response = await fetch("/templates/sample-import-akun-vpn.xlsx", {
+        method: "GET",
+      });
+      if (!response.ok) {
+        throw new Error("Gagal mengunduh file contoh data Excel");
+      }
+      const blob = await response.blob();
+      triggerBlobDownload(blob, "sample-import-akun-vpn.xlsx");
+    } catch (caught) {
+      const message =
+        caught instanceof Error
+          ? caught.message
+          : "Gagal mengunduh file contoh data Excel";
+      setError(message);
+      throw caught;
+    }
+  }, []);
+
   const previewImport = useCallback(
     async (params: {
       readonly file: File;
@@ -257,6 +278,7 @@ export function useVpnAccountImportApi() {
     error,
     setError,
     downloadTemplate,
+    downloadSample,
     previewImport,
     commitImport,
     downloadFailuresCsv,

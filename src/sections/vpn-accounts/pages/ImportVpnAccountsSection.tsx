@@ -37,6 +37,7 @@ export function ImportVpnAccountsSection() {
     error,
     setError,
     downloadTemplate,
+    downloadSample,
     previewImport,
     commitImport,
     downloadFailuresCsv,
@@ -166,6 +167,12 @@ export function ImportVpnAccountsSection() {
                   {isDownloadingTemplate
                     ? "Mengunduh Template..."
                     : "Unduh Template Excel (.xlsx)"}
+                </ActionButton>
+                <ActionButton
+                  variant="ghost"
+                  onClick={() => void downloadSample()}
+                >
+                  Unduh Contoh Data (8 Baris)
                 </ActionButton>
                 <Text variant="muted" size="xs">
                   Batas maksimal: 5 MB · 2.000 baris data per unggahan
