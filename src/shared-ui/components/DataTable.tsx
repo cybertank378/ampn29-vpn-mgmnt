@@ -5,7 +5,7 @@ import { EmptyState } from "@/shared-ui/components/EmptyState";
 
 export interface DataTableColumn<T> {
   readonly key: string;
-  readonly header: string;
+  readonly header: ReactNode;
   readonly align?: "left" | "center" | "right";
   readonly render: (row: T) => ReactNode;
 }
