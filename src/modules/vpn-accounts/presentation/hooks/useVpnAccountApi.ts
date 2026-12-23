@@ -126,6 +126,25 @@ export function useVpnAccountApi() {
     return res.data;
   }, []);
 
+  const bulkUpdateSchedule = useCallback(
+    async (payload: {
+      readonly ids: readonly string[];
+      readonly examStartAt?: string | null;
+      readonly examEndAt?: string | null;
+      readonly isActive?: boolean;
+    }) => {
+      const res = await execute<{
+        readonly requestedCount: number;
+        readonly updatedCount: number;
+      }>("/bulk-schedule", {
+        method: "PATCH",
+        body: payload,
+      });
+      return res.data;
+    },
+    [],
+  );
+
   const exportExcel = useCallback(
     async (params?: {
       readonly search?: string;
@@ -173,6 +192,7 @@ export function useVpnAccountApi() {
     updateAccount,
     deleteAccount,
     restoreAccount,
+    bulkUpdateSchedule,
     exportExcel,
   };
 }

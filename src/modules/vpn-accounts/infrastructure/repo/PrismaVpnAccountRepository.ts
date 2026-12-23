@@ -101,6 +101,31 @@ export class PrismaVpnAccountRepository
     });
   }
 
+  public async bulkUpdateSchedule(
+    ids: readonly bigint[],
+    data: {
+      readonly examStartAt?: Date | null;
+      readonly examEndAt?: Date | null;
+      readonly isActive?: boolean;
+    },
+  ): Promise<number> {
+    const result = await prisma.vpnAccount.updateMany({
+      where: {
+        id: { in: [...ids] },
+        deletedAt: null,
+      },
+      data: {
+        ...(data.examStartAt !== undefined
+          ? { examStartAt: data.examStartAt }
+          : {}),
+        ...(data.examEndAt !== undefined ? { examEndAt: data.examEndAt } : {}),
+        ...(data.isActive !== undefined ? { isActive: data.isActive } : {}),
+        version: { increment: 1 },
+      },
+    });
+    return result.count;
+  }
+
   public async getSummary(now: Date): Promise<VpnAccountSummaryDTO> {
     const [total, active, inactive, scheduled, deleted] = await Promise.all([
       prisma.vpnAccount.count({ where: { deletedAt: null } }),

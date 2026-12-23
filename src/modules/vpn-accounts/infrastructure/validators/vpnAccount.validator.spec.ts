@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  bulkUpdateScheduleSchema,
   createVpnAccountSchema,
   listVpnAccountsQuerySchema,
   updateVpnAccountSchema,
@@ -83,5 +84,39 @@ describe("vpnAccount.validator", () => {
       expect(result.data.isActive).toBe(true);
       expect(result.data.includeDeleted).toBe(false);
     }
+  });
+
+  it("positive: menerima bulkUpdateScheduleSchema tanpa batas (null) dan pengaktifan ulang", () => {
+    // Arrange
+    const payload = {
+      ids: ["1", "2", "3"],
+      examStartAt: null,
+      examEndAt: null,
+      isActive: true,
+    };
+
+    // Act
+    const result = bulkUpdateScheduleSchema.safeParse(payload);
+
+    // Assert
+    expect(result.success).toBe(true);
+  });
+
+  it("negative: menolak bulkUpdateScheduleSchema bila ids kosong atau selesai <= mulai", () => {
+    // Arrange
+    const emptyIds = { ids: [], examEndAt: null };
+    const invalidWindow = {
+      ids: ["1"],
+      examStartAt: "2026-05-10T10:00:00.000Z",
+      examEndAt: "2026-05-10T09:00:00.000Z",
+    };
+
+    // Act
+    const r1 = bulkUpdateScheduleSchema.safeParse(emptyIds);
+    const r2 = bulkUpdateScheduleSchema.safeParse(invalidWindow);
+
+    // Assert
+    expect(r1.success).toBe(false);
+    expect(r2.success).toBe(false);
   });
 });
