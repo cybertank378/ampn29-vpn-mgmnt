@@ -126,6 +126,40 @@ export function useVpnAccountApi() {
     return res.data;
   }, []);
 
+  const exportExcel = useCallback(
+    async (params?: {
+      readonly search?: string;
+      readonly isActive?: string;
+      readonly groupName?: string;
+    }) => {
+      const searchParams = new URLSearchParams();
+      if (params?.search) searchParams.set("search", params.search);
+      if (params?.isActive) searchParams.set("isActive", params.isActive);
+      if (params?.groupName) searchParams.set("groupName", params.groupName);
+
+      const qs = searchParams.toString();
+      const response = await fetch(
+        `/api/vpn-accounts/export${qs ? `?${qs}` : ""}`,
+        { method: "GET", credentials: "same-origin" },
+      );
+      if (!response.ok) {
+        throw new Error("Gagal mengekspor data akun VPN ke Excel");
+      }
+
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = `akun-vpn-smpn29-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      anchor.rel = "noopener";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+    },
+    [],
+  );
+
   return {
     items,
     meta,
@@ -139,5 +173,6 @@ export function useVpnAccountApi() {
     updateAccount,
     deleteAccount,
     restoreAccount,
+    exportExcel,
   };
 }
