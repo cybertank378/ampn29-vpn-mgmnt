@@ -21,8 +21,8 @@ export function AppLayout({
 }: AppLayoutProps) {
   return (
     <div className="flex min-h-screen bg-[#F8FAFC]">
-      <div className="hidden lg:block">
-        <Suspense fallback={<div className="min-h-screen w-64 bg-[#0F172A]" />}>
+      <div className="hidden shrink-0 lg:sticky lg:top-0 lg:block lg:h-screen">
+        <Suspense fallback={<div className="h-screen w-64 bg-[#0F172A]" />}>
           <AppSidebar role={role} />
         </Suspense>
       </div>

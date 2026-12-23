@@ -1,7 +1,7 @@
 # MEMORY.md — Status Berjalan & Konteks Proyek
 
 - **Terakhir Diperbarui:** 2026-12-23
-- **Fase Aktif:** Audit produksi dashboard admin (`vpn-admin.smpn29jkt.sch.id`, port `3002`) dan fitur Import Akun VPN Excel (`.xlsx`) dua tahap selesai diimplementasikan. Migrasi backend VPN ke StrongSwan + FreeRADIUS dikerjakan terpisah setelah dashboard terverifikasi.
+- **Fase Aktif:** Audit produksi dashboard admin (`vpn-admin.smpn29jkt.sch.id`, port `3002`), fitur Import/Export Excel, bulk update sesi, endpoint mobile config (`ca-cert` & `[id]/config`), dan sinkronisasi docs selesai. Verifikasi terbaru lulus 100%: `npm run check` (`Checked 345 files. No fixes applied.`), `npm run typecheck` (`0` error), `npm test` (`30 passed (30)`, `88 passed (88)`). Migrasi backend VPN ke StrongSwan + FreeRADIUS dikerjakan terpisah setelah dashboard terverifikasi.
 
 ## Status Infrastruktur yang Sudah Terverifikasi
 - **Host Virtualisasi:** Windows Server 2019 + VM Debian (`Docker-Host`, IP LAN `192.168.100.244`) di Hyper-V.

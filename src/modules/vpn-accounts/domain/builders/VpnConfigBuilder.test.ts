@@ -108,7 +108,13 @@ describe("VpnConfigBuilder & readPublicCaCert", () => {
     // Assert
     expect(rejectPrivate).toBe(false);
     expect(acceptPublic).toBe(true);
-    expect(rejectKeyExt).toBeNull();
-    expect(rejectMissing).toBeNull();
+    expect(rejectKeyExt.isErr).toBe(true);
+    if (rejectKeyExt.isErr) {
+      expect(rejectKeyExt.error.statusCode).toBe(422);
+    }
+    expect(rejectMissing.isErr).toBe(true);
+    if (rejectMissing.isErr) {
+      expect(rejectMissing.error.statusCode).toBe(404);
+    }
   });
 });

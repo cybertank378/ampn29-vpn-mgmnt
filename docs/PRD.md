@@ -19,7 +19,7 @@ Seluruh kredensial VPN siswa disimpan dan dikelola langsung dari database Postgr
 | `FR-01` | Login Admin | Login dashboard memakai `username` + password (Argon2id), cookie sesi `HttpOnly`, rotasi refresh token, logout, dan proteksi CSRF. |
 | `FR-02` | Kelola Akun VPN Siswa | Tambah, daftar (pencarian & filter), detail, ubah (`PATCH` + optimistic lock `version`), aktivasi/nonaktifkan, soft-delete, dan restore. |
 | `FR-03` | Reset Password Siswa (`NT-Password`) | Generate/reset password VPN siswa yang otomatis di-hash ke MD4 UTF-16LE hex uppercase (32 karakter) via `js-md4`, tanpa menyimpan plaintext. |
-| `FR-04` | Jadwal Akses VPN | Pengaturan `exam_start_at` dan `exam_end_at` pada `exam_schedules` / `vpn_accounts` sehingga login VPN siswa otomatis aktif dan berhenti via view `v_radcheck`. |
+| `FR-04` | Jadwal Akses VPN | Pengaturan `exam_start_at` dan `exam_end_at` langsung pada `vpn_accounts` (termasuk perpanjang sesi di halaman detail & *bulk update* dari tabel siswa) sehingga login VPN siswa otomatis aktif dan berhenti via view `v_radcheck`. |
 | `FR-05` | Grup VPN | Manajemen `vpn_groups` beserta batas sesi simultan default (`default_max_sessions`, 1–5). |
 | `FR-06` | Monitoring Sesi Aktif | Memantau sesi koneksi VPN siswa yang sedang aktif dari `radacct` (`acctstoptime IS NULL`) dan menutup sesi macet (*force close*). |
 | `FR-07` | Log Autentikasi RADIUS | Melihat riwayat `Access-Accept` dan `Access-Reject` dari `radpostauth`. |
@@ -30,7 +30,8 @@ Seluruh kredensial VPN siswa disimpan dan dikelola langsung dari database Postgr
 - **Ketersediaan**: Redeploy web dashboard tidak memutus autentikasi VPN selama `smpn29-postgres` dan `smpn29-vpn-radius` tetap berjalan.
 - **Kinerja**: Mendukung ~1.000 akun siswa dan pool IKEv2 `10.10.0.0/22` (~1.022 IP bersamaan).
 
-## 5. Di Luar Lingkup
+## 5. Di Luar Lingkup (*Deprecated / Out of Scope*)
 - Alur `register`, `verify-email`, `forgot-password`, dan `reset-password` publik.
+- Modul/tabel `classrooms`, `exam_schedules`, dan CRUD web `dns_whitelist` (dihapus dari aplikasi; jadwal dikelola langsung di `vpn_accounts`).
 - Multi-role kompleks (`PROKTOR_UJIAN`, `PENGAWAS`) dan scoping kelas per pengawas.
 - Portal publik kompleks, manajemen dokumen umum, atau konfigurasi router/Mikrotik otomatis.

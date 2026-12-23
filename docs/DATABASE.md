@@ -14,10 +14,10 @@ Database **`vpn_db`** berjalan di container `smpn29-postgres` (PostgreSQL 16):
 | `users` | Akun **admin pengelola** dashboard (1 jenis user) | `id`, `username` (unique, login admin), `full_name`, `password_hash` (Argon2id), `is_active` |
 | `refresh_tokens` | Rotasi & pencabutan refresh token admin | `id`, `token_hash` (SHA-256, unique), `user_id`, `expires_at`, `revoked_at` |
 | `vpn_groups` | Grup akses VPN siswa | `id`, `name` (unique), `description`, `default_max_sessions` (1–5) |
-| `exam_schedules` | Jadwal jendela akses VPN siswa | `id`, `code` (unique), `title`, `exam_start_at`, `exam_end_at`, `is_active` |
-| `vpn_accounts` | Master akun VPN **khusus siswa** | `id` (BIGSERIAL), `username` (unique, **NIS siswa**), `full_name`, `nt_password` (CHAR 32 uppercase), `group_name`, `group_id`, `classroom_id`, `schedule_id`, `is_active`, `max_sessions`, `exam_start_at`, `exam_end_at`, `version` (optimistic lock), `deleted_at` (soft-delete) |
-| `classrooms` | Referensi kelas siswa (opsional untuk filter/kelompok) | `id`, `code` (unique), `name`, `grade_level` |
+| `vpn_accounts` | Master akun VPN **khusus siswa** | `id` (BIGSERIAL), `username` (unique, **NIS siswa**), `full_name`, `nt_password` (CHAR 32 uppercase), `group_name`, `group_id`, `is_active`, `max_sessions`, `exam_start_at`, `exam_end_at`, `version` (optimistic lock), `deleted_at` (soft-delete) |
 | `audit_logs` | Jejak audit mutasi admin | `id`, `actor_id`, `action`, `resource`, `resource_id`, `ip_address`, `metadata` (JSON tanpa secret), `created_at` |
+
+> **Catatan *Out of Scope / Deprecated*:** Tabel/modul `classrooms`, `exam_schedules`, dan CRUD web `dns_whitelist` **sudah dihapus** dari `prisma/schema.prisma` dan aplikasi web (pengaturan jadwal disimpan langsung pada kolom `exam_start_at`/`exam_end_at` di `vpn_accounts`, dan whitelist DNS dikelola statis di `smpn29-vpn-dns`).
 
 ## 3. Tabel Standar FreeRADIUS
 Diimpor dari `schema.sql` resmi paket `freeradius-postgresql`:
