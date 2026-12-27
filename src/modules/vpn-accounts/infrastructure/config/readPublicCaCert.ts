@@ -12,6 +12,12 @@ export type CaCertFormat = "pem" | "der";
 
 const ALLOWED_CERT_EXTENSIONS = new Set([".pem", ".crt"]);
 
+const DEFAULT_PUBLIC_CA_PATHS: readonly string[] = [
+  "/app/certs/fullchain.pem",
+  "/app/certs/ca.crt",
+  "/app/certs/chain.pem",
+];
+
 function isSafePublicCertPath(rawPath: string): boolean {
   const trimmed = rawPath.trim();
   if (trimmed.length === 0) {
@@ -36,13 +42,16 @@ export async function readPublicCaCertificate(
   format: CaCertFormat,
   certPath = process.env.VPN_CA_CERT_PATH,
 ): Promise<Result<Buffer, AppError>> {
-  if (!certPath || certPath.trim().length === 0) {
+  const hasExplicitPath = certPath !== undefined;
+  const trimmedExplicit = certPath?.trim() ?? "";
+
+  if (hasExplicitPath && trimmedExplicit.length === 0) {
     return err(
       new NotFoundError("Sertifikat Root CA publik belum dikonfigurasi"),
     );
   }
 
-  if (!isSafePublicCertPath(certPath)) {
+  if (hasExplicitPath && !isSafePublicCertPath(trimmedExplicit)) {
     return err(
       new DomainError(
         "Konfigurasi sertifikat CA tidak valid (hanya sertifikat publik .pem/.crt yang diizinkan)",
@@ -50,10 +59,27 @@ export async function readPublicCaCertificate(
     );
   }
 
-  let rawContent: string;
-  try {
-    rawContent = await readFile(certPath, "utf8");
-  } catch {
+  const candidatePaths = hasExplicitPath
+    ? [
+        trimmedExplicit,
+        ...DEFAULT_PUBLIC_CA_PATHS.filter((p) => p !== trimmedExplicit),
+      ]
+    : DEFAULT_PUBLIC_CA_PATHS;
+
+  let rawContent: string | null = null;
+  for (const candidate of candidatePaths) {
+    if (!isSafePublicCertPath(candidate)) {
+      continue;
+    }
+    try {
+      rawContent = await readFile(candidate, "utf8");
+      break;
+    } catch {
+      // Coba fallback path standar berikutnya
+    }
+  }
+
+  if (rawContent === null) {
     return err(
       new NotFoundError("File sertifikat Root CA publik tidak ditemukan"),
     );
