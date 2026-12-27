@@ -44,6 +44,7 @@ services:
     volumes:
       - vpn_admin_storage:/app/storage
       - vpn_admin_logs:/app/logs
+      - ${VPN_CA_CERTS_HOST_DIR:-/var/lib/smpn29/vpn-certs}:/app/certs:ro
     networks:
       - dokploy-network
       - smpn29-db-network
