@@ -121,7 +121,7 @@ ${caPayloadXml}
       <key>IKEv2</key>
       <dict>
         <key>AuthenticationMethod</key>
-        <string>EAP</string>
+        <string>None</string>
         <key>ChildSecurityAssociationParameters</key>
         <dict>
           <key>DiffieHellmanGroup</key>
