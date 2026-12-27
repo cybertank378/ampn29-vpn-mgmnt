@@ -56,7 +56,8 @@ describe("VpnConfigBuilder & readPublicCaCert", () => {
     const xml = buildIosMobileConfig(params);
 
     // Assert
-    expect(xml).toContain("<string>EAP</string>");
+    expect(xml).toContain("<string>None</string>");
+    expect(xml).toContain("<key>ExtendedAuthEnabled</key>");
     expect(xml).toContain("<string>20260001</string>");
     expect(xml).toContain("<string>vpn.smpn29jkt.sch.id</string>");
     expect(xml).toContain("<string>com.apple.security.root</string>");
