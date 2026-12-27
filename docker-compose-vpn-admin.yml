@@ -39,12 +39,12 @@ services:
       - SEED_SUPER_ADMIN_PASSWORD=${SEED_SUPER_ADMIN_PASSWORD:-}
       - VPN_SERVER_HOST=${VPN_SERVER_HOST:-vpn.smpn29jkt.sch.id}
       - VPN_REMOTE_ID=${VPN_REMOTE_ID:-vpn.smpn29jkt.sch.id}
-      - VPN_CA_CERT_PATH=${VPN_CA_CERT_PATH:-/app/certs/ca.crt}
+      - VPN_CA_CERT_PATH=${VPN_CA_CERT_PATH:-/app/certs/fullchain.pem}
       - VPN_DNS_WHITELIST_TARGET_IP=${VPN_DNS_WHITELIST_TARGET_IP:-192.168.100.244}
     volumes:
       - vpn_admin_storage:/app/storage
       - vpn_admin_logs:/app/logs
-      - ${VPN_CA_CERTS_HOST_DIR:-/var/lib/smpn29/vpn-certs}:/app/certs:ro
+      - ${VPN_CA_CERTS_HOST_DIR:-/home/rahman/infra-vpn/strongswan/certs}:/app/certs:ro
     networks:
       - dokploy-network
       - smpn29-db-network
