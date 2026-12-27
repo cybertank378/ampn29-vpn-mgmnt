@@ -22,6 +22,12 @@ cp /certs/privkey.pem /etc/swanctl/private/server.key
 cp /certs/chain.pem /etc/swanctl/x509ca/chain.pem
 chmod 600 /etc/swanctl/private/server.key
 
+# Ekspor hanya sertifikat publik CA/chain ke folder bersama web admin (tanpa private key)
+if [ -d /export-ca ] && [ -f /certs/chain.pem ]; then
+  cp /certs/chain.pem /export-ca/ca.crt
+  chmod 644 /export-ca/ca.crt
+fi
+
 # 3. Konfigurasi plugin eap-radius di StrongSwan
 cat >/etc/strongswan.d/charon/eap-radius.conf <<EOF
 eap-radius {

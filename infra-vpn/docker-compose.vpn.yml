@@ -55,6 +55,7 @@ services:
       RADIUS_SHARED_SECRET: ${RADIUS_SHARED_SECRET}
     volumes:
       - ${LETSENCRYPT_LIVE_DIR:-/etc/letsencrypt/live/vpn.smpn29jkt.sch.id}:/certs:ro
+      - ${VPN_CA_CERTS_HOST_DIR:-/var/lib/smpn29/vpn-certs}:/export-ca:rw
     networks:
       smpn29-vpn-network:
         ipv4_address: 172.28.0.3
