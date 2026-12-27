@@ -31,7 +31,6 @@
     "@radix-ui/react-slot": "^1.5.4",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
-    "exceljs": "^4.4.0",
     "framer-motion": "^15.0.3",
     "jose": "^6.3.1",
     "js-md4": "^0.5.0",
@@ -42,7 +41,9 @@
     "react-datepicker": "^9.1.0",
     "react-dom": "19.3.1",
     "react-toastify": "^11.2.0",
+    "read-excel-file": "^9.3.32",
     "recharts": "^3.11.3",
+    "write-excel-file": "^4.1.23",
     "zod": "^4.6.7"
   },
   "devDependencies": {
