@@ -1,19 +1,17 @@
-import ExcelJS from "exceljs";
+import readXlsxFile from "read-excel-file/node";
 import { describe, expect, it } from "vitest";
+import writeXlsxFile, { type Row } from "write-excel-file/node";
 import { VPN_IMPORT_MAX_ROWS } from "@/modules/vpn-accounts/domain/dto/VpnAccountImportDTO";
 import { ExcelJsVpnAccountAdapter } from "@/modules/vpn-accounts/infrastructure/spreadsheet/ExcelJsVpnAccountAdapter";
 import { sanitizeFormulaCell } from "@/modules/vpn-accounts/infrastructure/validators/vpnAccountImport.validator";
 
 async function buildWorkbookBuffer(
-  rows: readonly (readonly unknown[])[],
+  rows: readonly (readonly string[])[],
 ): Promise<Buffer> {
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Data Akun");
-  for (const row of rows) {
-    ws.addRow([...row]);
-  }
-  const output = await wb.xlsx.writeBuffer();
-  return Buffer.from(output);
+  const sheetRows: Row[] = rows.map((row) =>
+    row.map((cell) => ({ value: cell, type: String })),
+  );
+  return writeXlsxFile(sheetRows, { sheet: "Data Akun" }).toBuffer();
 }
 
 describe("ExcelJsVpnAccountAdapter", () => {
@@ -46,14 +44,13 @@ describe("ExcelJsVpnAccountAdapter", () => {
     }
   });
 
-  it("menolak NIS berformat notasi ilmiah dan cell berisi formula", async () => {
+  it("menolak NIS berformat notasi ilmiah dan cell diawali formula", async () => {
     // Arrange
-    const wb = new ExcelJS.Workbook();
-    const ws = wb.addWorksheet("Data Akun");
-    ws.addRow(["nis", "nama_lengkap", "password"]);
-    ws.addRow(["1.23E+09", "Siswa Ilmiah", "Pass1234"]);
-    ws.addRow(["20260009", { formula: "1+1" }, "Pass1234"]);
-    const buffer = Buffer.from(await wb.xlsx.writeBuffer());
+    const buffer = await buildWorkbookBuffer([
+      ["nis", "nama_lengkap", "password"],
+      ["1.23E+09", "Siswa Ilmiah", "Pass1234"],
+      ["20260009", "=1+1", "Pass1234"],
+    ]);
 
     // Act
     const result = await adapter.parseImportWorkbook(buffer);
@@ -86,7 +83,7 @@ describe("ExcelJsVpnAccountAdapter", () => {
 
   it("menolak workbook melebihi batas maksimal baris", async () => {
     // Arrange
-    const dataRows: unknown[][] = [["nis", "nama_lengkap"]];
+    const dataRows: string[][] = [["nis", "nama_lengkap"]];
     for (let i = 1; i <= VPN_IMPORT_MAX_ROWS + 1; i += 1) {
       dataRows.push([String(20260000 + i), `Siswa ${i}`]);
     }
@@ -112,16 +109,12 @@ describe("ExcelJsVpnAccountAdapter", () => {
 
     // Act
     const templateBuffer = await adapter.buildTemplateWorkbook(groups);
-    const wb = new ExcelJS.Workbook();
-    const arrayBuffer = templateBuffer.buffer.slice(
-      templateBuffer.byteOffset,
-      templateBuffer.byteOffset + templateBuffer.byteLength,
-    ) as ArrayBuffer;
-    await wb.xlsx.load(arrayBuffer);
+    const sheets = await readXlsxFile(templateBuffer);
+    const sheetNames = sheets.map((item) => item.sheet);
 
     // Assert
-    expect(wb.getWorksheet("Data Akun")).toBeDefined();
-    expect(wb.getWorksheet("Petunjuk & Referensi")).toBeDefined();
+    expect(sheetNames).toContain("Data Akun");
+    expect(sheetNames).toContain("Petunjuk & Referensi");
     expect(sanitizeFormulaCell("=SUM(A1:A2)")).toBe("'=SUM(A1:A2)");
     expect(sanitizeFormulaCell("+cmd")).toBe("'+cmd");
     expect(sanitizeFormulaCell("normal")).toBe("normal");

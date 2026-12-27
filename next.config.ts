@@ -14,7 +14,12 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactCompiler: true,
-  serverExternalPackages: ["@node-rs/argon2", "pg", "exceljs"],
+  serverExternalPackages: [
+    "@node-rs/argon2",
+    "pg",
+    "read-excel-file",
+    "write-excel-file",
+  ],
   images: {
     unoptimized: true,
   },
