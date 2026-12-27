@@ -1,5 +1,5 @@
-import ExcelJS from "exceljs";
 import { describe, expect, it, vi } from "vitest";
+import writeXlsxFile, { type Row } from "write-excel-file/node";
 import { PreviewVpnAccountImportUseCase } from "@/modules/vpn-accounts/application/usecases/PreviewVpnAccountImportUseCase";
 import type { VpnAccountRecord } from "@/modules/vpn-accounts/domain/dto/VpnAccountDTO";
 import type { VpnAccountRepositoryInterface } from "@/modules/vpn-accounts/domain/interfaces/VpnAccountInterfaces";
@@ -29,14 +29,12 @@ function makeAccount(
 }
 
 async function createSampleBuffer(
-  rows: readonly (readonly unknown[])[],
+  rows: readonly (readonly string[])[],
 ): Promise<Buffer> {
-  const wb = new ExcelJS.Workbook();
-  const ws = wb.addWorksheet("Data Akun");
-  for (const row of rows) {
-    ws.addRow([...row]);
-  }
-  return Buffer.from(await wb.xlsx.writeBuffer());
+  const sheetRows: Row[] = rows.map((row) =>
+    row.map((cell) => ({ value: cell, type: String })),
+  );
+  return writeXlsxFile(sheetRows, { sheet: "Data Akun" }).toBuffer();
 }
 
 describe("PreviewVpnAccountImportUseCase", () => {

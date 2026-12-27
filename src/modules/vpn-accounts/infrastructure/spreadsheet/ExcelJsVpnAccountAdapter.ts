@@ -1,4 +1,5 @@
-import ExcelJS from "exceljs";
+import readXlsxFile, { type CellValue, type Sheet } from "read-excel-file/node";
+import writeXlsxFile, { type Row } from "write-excel-file/node";
 import { err, ok, type Result } from "@/core/base/Result";
 import { type AppError, ValidationError } from "@/core/errors/AppError";
 import {
@@ -77,14 +78,7 @@ function normalizeHeader(raw: string): string {
   return raw.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
-function isFormulaCellValue(value: ExcelJS.CellValue): boolean {
-  if (typeof value !== "object" || value === null || value instanceof Date) {
-    return false;
-  }
-  return "formula" in value || "sharedFormula" in value;
-}
-
-function extractRawText(value: ExcelJS.CellValue): string {
+function extractRawText(value: CellValue | null | undefined): string {
   if (value === null || value === undefined) {
     return "";
   }
@@ -97,18 +91,14 @@ function extractRawText(value: ExcelJS.CellValue): string {
   if (value instanceof Date) {
     return value.toISOString();
   }
-  if (typeof value === "object") {
-    if ("richText" in value && Array.isArray(value.richText)) {
-      return value.richText
-        .map((part) => part.text)
-        .join("")
-        .trim();
-    }
-    if ("text" in value && typeof value.text === "string") {
-      return value.text.trim();
-    }
-  }
   return "";
+}
+
+function isFormulaText(value: CellValue | null | undefined): boolean {
+  if (typeof value !== "string") {
+    return false;
+  }
+  return value.trim().startsWith("=");
 }
 
 /**
@@ -116,7 +106,7 @@ function extractRawText(value: ExcelJS.CellValue): string {
  * untuk input string tanpa offset timezone.
  */
 function parseWibDateCell(
-  value: ExcelJS.CellValue,
+  value: CellValue | null | undefined,
   fieldLabel: string,
 ): Result<Date | null, string> {
   if (value === null || value === undefined) {
@@ -167,11 +157,14 @@ function parseWibDateCell(
   );
 }
 
-function readUsernameCell(value: ExcelJS.CellValue, errors: string[]): string {
+function readUsernameCell(
+  value: CellValue | null | undefined,
+  errors: string[],
+): string {
   if (value === null || value === undefined) {
     return "";
   }
-  if (isFormulaCellValue(value)) {
+  if (isFormulaText(value)) {
     errors.push("Kolom NIS tidak boleh berisi rumus/formula Excel");
     return "";
   }
@@ -200,13 +193,9 @@ export class ExcelJsVpnAccountAdapter
   public async parseImportWorkbook(
     buffer: Buffer,
   ): Promise<Result<readonly ParsedVpnAccountImportRow[], AppError>> {
-    const workbook = new ExcelJS.Workbook();
+    let sheets: Sheet[];
     try {
-      const arrayBuffer = buffer.buffer.slice(
-        buffer.byteOffset,
-        buffer.byteOffset + buffer.byteLength,
-      ) as ArrayBuffer;
-      await workbook.xlsx.load(arrayBuffer);
+      sheets = await readXlsxFile(buffer);
     } catch {
       return err(
         new ValidationError(
@@ -215,15 +204,16 @@ export class ExcelJsVpnAccountAdapter
       );
     }
 
-    const worksheet =
-      workbook.getWorksheet("Data Akun") ?? workbook.worksheets[0];
-    if (!worksheet) {
+    const sheet =
+      sheets.find((item) => item.sheet === "Data Akun") ?? sheets[0];
+    if (!sheet || sheet.data.length === 0) {
       return err(
         new ValidationError("Workbook Excel tidak memiliki sheet data"),
       );
     }
 
-    if (worksheet.actualColumnCount > VPN_IMPORT_MAX_COLUMNS) {
+    const headerRow = sheet.data[0] ?? [];
+    if (headerRow.length > VPN_IMPORT_MAX_COLUMNS) {
       return err(
         new ValidationError(
           `Jumlah kolom melebihi batas maksimal ${VPN_IMPORT_MAX_COLUMNS} kolom`,
@@ -231,20 +221,18 @@ export class ExcelJsVpnAccountAdapter
       );
     }
 
-    const headerRow = worksheet.getRow(1);
     const columnMap = new Map<CanonicalColumnKey, number>();
-
-    headerRow.eachCell({ includeEmpty: false }, (cell, colNumber) => {
-      if (colNumber > VPN_IMPORT_MAX_COLUMNS) {
+    headerRow.forEach((cellVal, colIndex) => {
+      if (colIndex >= VPN_IMPORT_MAX_COLUMNS) {
         return;
       }
-      const normalized = normalizeHeader(extractRawText(cell.value));
+      const normalized = normalizeHeader(extractRawText(cellVal));
       if (!normalized || FORBIDDEN_KEYS.has(normalized)) {
         return;
       }
       const canonical = HEADER_ALIASES[normalized];
       if (canonical && !columnMap.has(canonical)) {
-        columnMap.set(canonical, colNumber);
+        columnMap.set(canonical, colIndex);
       }
     });
 
@@ -258,14 +246,17 @@ export class ExcelJsVpnAccountAdapter
 
     const rows: ParsedVpnAccountImportRow[] = [];
 
-    for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber += 1) {
-      const row = worksheet.getRow(rowNumber);
-      const getVal = (key: CanonicalColumnKey): ExcelJS.CellValue => {
+    for (let rowIndex = 1; rowIndex < sheet.data.length; rowIndex += 1) {
+      const row = sheet.data[rowIndex] ?? [];
+      const rowNumber = rowIndex + 1;
+      const getVal = (
+        key: CanonicalColumnKey,
+      ): CellValue | null | undefined => {
         const col = columnMap.get(key);
-        return col ? row.getCell(col).value : null;
+        return col === undefined ? undefined : row[col];
       };
 
-      const rawVals: readonly ExcelJS.CellValue[] = [
+      const rawVals: readonly (CellValue | null | undefined)[] = [
         getVal("username"),
         getVal("fullName"),
         getVal("password"),
@@ -277,8 +268,7 @@ export class ExcelJsVpnAccountAdapter
       ];
 
       const isRowEmpty = rawVals.every(
-        (cellVal) =>
-          extractRawText(cellVal).length === 0 && !isFormulaCellValue(cellVal),
+        (cellVal) => extractRawText(cellVal).length === 0,
       );
       if (isRowEmpty) {
         continue;
@@ -293,10 +283,8 @@ export class ExcelJsVpnAccountAdapter
       }
 
       const rowErrors: string[] = [];
-
       const checkFormula = (key: CanonicalColumnKey, label: string): void => {
-        const value = getVal(key);
-        if (isFormulaCellValue(value)) {
+        if (isFormulaText(getVal(key))) {
           rowErrors.push(
             `Kolom ${label} tidak boleh berisi rumus/formula Excel`,
           );
@@ -354,157 +342,149 @@ export class ExcelJsVpnAccountAdapter
   public async buildTemplateWorkbook(
     groups: readonly VpnAccountImportGroupRef[],
   ): Promise<Buffer> {
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = "SMPN 29 VPN Management";
-    workbook.created = new Date();
-
-    const dataSheet = workbook.addWorksheet("Data Akun");
-    dataSheet.columns = [
-      { header: "nis", key: "nis", width: 18, style: { numFmt: "@" } },
-      { header: "nama_lengkap", key: "nama_lengkap", width: 28 },
-      {
-        header: "password",
-        key: "password",
-        width: 20,
-        style: { numFmt: "@" },
-      },
-      { header: "grup_vpn", key: "grup_vpn", width: 18 },
-      { header: "status", key: "status", width: 14 },
-      { header: "max_sesi", key: "max_sesi", width: 12 },
-      { header: "mulai_ujian", key: "mulai_ujian", width: 22 },
-      { header: "selesai_ujian", key: "selesai_ujian", width: 22 },
-    ];
-
-    const headerRow = dataSheet.getRow(1);
-    headerRow.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    headerRow.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF0F766E" },
-    };
-
     const defaultGroup = groups[0]?.name ?? "siswa_vpn";
-    dataSheet.addRow({
-      nis: "20260001",
-      nama_lengkap: "Contoh Siswa Satu",
-      password: "GantiPassword123!",
-      grup_vpn: sanitizeFormulaCell(defaultGroup),
-      status: "AKTIF",
-      max_sesi: 1,
-      mulai_ujian: "2026-05-10 07:00",
-      selesai_ujian: "2026-05-10 12:00",
-    });
-
-    const guideSheet = workbook.addWorksheet("Petunjuk & Referensi");
-    guideSheet.columns = [
-      { header: "Kolom", key: "col", width: 18 },
-      { header: "Wajib?", key: "required", width: 14 },
-      { header: "Aturan & Format", key: "rule", width: 52 },
-      { header: "Contoh", key: "example", width: 24 },
-    ];
-
-    const guideHeader = guideSheet.getRow(1);
-    guideHeader.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    guideHeader.fill = {
-      type: "pattern",
-      pattern: "solid",
-      fgColor: { argb: "FF0F172A" },
+    const headerStyle = {
+      fontWeight: "bold" as const,
+      color: "#FFFFFF",
+      backgroundColor: "#0F766E",
+    };
+    const guideHeaderStyle = {
+      fontWeight: "bold" as const,
+      color: "#FFFFFF",
+      backgroundColor: "#0F172A",
     };
 
-    const guideRows = [
-      {
-        col: "nis",
-        required: "Wajib",
-        rule: "Format Text (@), 4–20 digit angka tanpa spasi / notasi ilmiah",
-        example: "20260001",
-      },
-      {
-        col: "nama_lengkap",
-        required: "Wajib",
-        rule: "2–120 karakter",
-        example: "Budi Santoso",
-      },
-      {
-        col: "password",
-        required: "Wajib (CREATE)",
-        rule: "Format Text (@), 4–128 karakter. Saat UPDATE, kosong = password lama tidak berubah.",
-        example: "Ujian2026!",
-      },
-      {
-        col: "grup_vpn",
-        required: "Opsional",
-        rule: `Default '${defaultGroup}'. Harus cocok dengan tabel Referensi Grup di bawah.`,
-        example: sanitizeFormulaCell(defaultGroup),
-      },
-      {
-        col: "status",
-        required: "Opsional",
-        rule: "AKTIF atau NONAKTIF (default AKTIF)",
-        example: "AKTIF",
-      },
-      {
-        col: "max_sesi",
-        required: "Opsional",
-        rule: "Angka bulat 1–5 (default mengikuti grup)",
-        example: "1",
-      },
-      {
-        col: "mulai_ujian",
-        required: "Opsional",
-        rule: "Format YYYY-MM-DD HH:mm atau DD/MM/YYYY (WIB)",
-        example: "2026-05-10 07:00",
-      },
-      {
-        col: "selesai_ujian",
-        required: "Opsional",
-        rule: "Format YYYY-MM-DD HH:mm atau DD/MM/YYYY (WIB), wajib > mulai_ujian",
-        example: "2026-05-10 12:00",
-      },
+    const dataRows: Row[] = [
+      [
+        { value: "nis", type: String, ...headerStyle },
+        { value: "nama_lengkap", type: String, ...headerStyle },
+        { value: "password", type: String, ...headerStyle },
+        { value: "grup_vpn", type: String, ...headerStyle },
+        { value: "status", type: String, ...headerStyle },
+        { value: "max_sesi", type: String, ...headerStyle },
+        { value: "mulai_ujian", type: String, ...headerStyle },
+        { value: "selesai_ujian", type: String, ...headerStyle },
+      ],
+      [
+        { value: "20260001", type: String, format: "@" },
+        { value: "Contoh Siswa Satu", type: String },
+        { value: "GantiPassword123!", type: String, format: "@" },
+        { value: sanitizeFormulaCell(defaultGroup), type: String },
+        { value: "AKTIF", type: String },
+        { value: 1, type: Number },
+        { value: "2026-05-10 07:00", type: String },
+        { value: "2026-05-10 12:00", type: String },
+      ],
     ];
-    guideSheet.addRows(guideRows);
 
-    guideSheet.addRow({});
-    const groupTitleRow = guideSheet.addRow({
-      col: "Daftar Grup VPN Aktif",
-      required: "Max Sesi",
-      rule: "Deskripsi",
-      example: "",
-    });
-    groupTitleRow.font = { bold: true };
+    const guideRows: Row[] = [
+      [
+        { value: "Kolom", type: String, ...guideHeaderStyle },
+        { value: "Wajib?", type: String, ...guideHeaderStyle },
+        { value: "Aturan & Format", type: String, ...guideHeaderStyle },
+        { value: "Contoh", type: String, ...guideHeaderStyle },
+      ],
+      [
+        { value: "nis", type: String },
+        { value: "Wajib", type: String },
+        {
+          value:
+            "Format Text (@), 4–20 digit angka tanpa spasi / notasi ilmiah",
+          type: String,
+        },
+        { value: "20260001", type: String },
+      ],
+      [
+        { value: "nama_lengkap", type: String },
+        { value: "Wajib", type: String },
+        { value: "2–120 karakter", type: String },
+        { value: "Budi Santoso", type: String },
+      ],
+      [
+        { value: "password", type: String },
+        { value: "Wajib (CREATE)", type: String },
+        {
+          value:
+            "Format Text (@), 4–128 karakter. Saat UPDATE, kosong = tidak berubah.",
+          type: String,
+        },
+        { value: "Ujian2026!", type: String },
+      ],
+      [
+        { value: "grup_vpn", type: String },
+        { value: "Opsional", type: String },
+        {
+          value: `Default '${defaultGroup}'. Harus cocok dengan tabel Referensi Grup di bawah.`,
+          type: String,
+        },
+        { value: sanitizeFormulaCell(defaultGroup), type: String },
+      ],
+      [
+        { value: "status", type: String },
+        { value: "Opsional", type: String },
+        { value: "AKTIF atau NONAKTIF (default AKTIF)", type: String },
+        { value: "AKTIF", type: String },
+      ],
+      [
+        { value: "max_sesi", type: String },
+        { value: "Opsional", type: String },
+        { value: "Angka bulat 1–5 (default mengikuti grup)", type: String },
+        { value: "1", type: String },
+      ],
+      [
+        { value: "mulai_ujian", type: String },
+        { value: "Opsional", type: String },
+        { value: "YYYY-MM-DD HH:mm atau DD/MM/YYYY (WIB)", type: String },
+        { value: "2026-05-10 07:00", type: String },
+      ],
+      [
+        { value: "selesai_ujian", type: String },
+        { value: "Opsional", type: String },
+        {
+          value: "YYYY-MM-DD HH:mm atau DD/MM/YYYY (WIB), wajib > mulai_ujian",
+          type: String,
+        },
+        { value: "2026-05-10 12:00", type: String },
+      ],
+      [],
+      [
+        {
+          value: "Daftar Grup VPN Aktif",
+          type: String,
+          fontWeight: "bold",
+        },
+        { value: "Max Sesi", type: String, fontWeight: "bold" },
+        { value: "Deskripsi", type: String, fontWeight: "bold" },
+        { value: "", type: String },
+      ],
+      ...groups.map<Row>((group) => [
+        { value: sanitizeFormulaCell(group.name), type: String },
+        { value: group.defaultMaxSessions, type: Number },
+        { value: sanitizeFormulaCell(group.description ?? "-"), type: String },
+        { value: "", type: String },
+      ]),
+    ];
 
-    for (const group of groups) {
-      guideSheet.addRow({
-        col: sanitizeFormulaCell(group.name),
-        required: group.defaultMaxSessions,
-        rule: sanitizeFormulaCell(group.description ?? "-"),
-        example: "",
-      });
-    }
-
-    const groupNames = groups.map((group) =>
-      sanitizeFormulaCell(group.name).replace(/"/g, ""),
-    );
-    const groupFormula =
-      groupNames.length > 0 ? `"${groupNames.join(",")}"` : `"${defaultGroup}"`;
-
-    for (let rowIdx = 2; rowIdx <= 201; rowIdx += 1) {
-      dataSheet.getCell(`A${rowIdx}`).numFmt = "@";
-      dataSheet.getCell(`C${rowIdx}`).numFmt = "@";
-      dataSheet.getCell(`E${rowIdx}`).dataValidation = {
-        type: "list",
-        allowBlank: true,
-        formulae: ['"AKTIF,NONAKTIF"'],
-      };
-      if (groupFormula.length <= 255) {
-        dataSheet.getCell(`D${rowIdx}`).dataValidation = {
-          type: "list",
-          allowBlank: true,
-          formulae: [groupFormula],
-        };
-      }
-    }
-
-    const output = await workbook.xlsx.writeBuffer();
-    return Buffer.from(output);
+    return writeXlsxFile([
+      {
+        sheet: "Data Akun",
+        data: dataRows,
+        columns: [
+          { width: 18 },
+          { width: 28 },
+          { width: 20 },
+          { width: 18 },
+          { width: 14 },
+          { width: 12 },
+          { width: 22 },
+          { width: 22 },
+        ],
+      },
+      {
+        sheet: "Petunjuk & Referensi",
+        data: guideRows,
+        columns: [{ width: 22 }, { width: 16 }, { width: 52 }, { width: 24 }],
+      },
+    ]).toBuffer();
   }
 }

@@ -1,5 +1,5 @@
-import ExcelJS from "exceljs";
 import { type NextRequest, NextResponse } from "next/server";
+import writeXlsxFile, { type Row } from "write-excel-file/node";
 import { handleZodError } from "@/core/errors/handleZodError";
 import { getIpAddress } from "@/libs/network/getIpAddress";
 import { PrismaVpnAccountRepository } from "@/modules/vpn-accounts/infrastructure/repo/PrismaVpnAccountRepository";
@@ -70,44 +70,54 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     page += 1;
   }
 
-  const wb = new ExcelJS.Workbook();
-  wb.creator = "SMPN 29 VPN Management";
-  wb.created = new Date();
-
-  const ws = wb.addWorksheet("Data Akun VPN");
-  ws.columns = [
-    { header: "nis", key: "nis", width: 18, style: { numFmt: "@" } },
-    { header: "nama_lengkap", key: "nama_lengkap", width: 28 },
-    { header: "grup_vpn", key: "grup_vpn", width: 18 },
-    { header: "status", key: "status", width: 14 },
-    { header: "max_sesi", key: "max_sesi", width: 12 },
-    { header: "mulai_ujian", key: "mulai_ujian", width: 22 },
-    { header: "selesai_ujian", key: "selesai_ujian", width: 22 },
-    { header: "versi", key: "versi", width: 10 },
-  ];
-
-  const headerRow = ws.getRow(1);
-  headerRow.font = { bold: true, color: { argb: "FFFFFFFF" } };
-  headerRow.fill = {
-    type: "pattern",
-    pattern: "solid",
-    fgColor: { argb: "FF0F766E" },
+  const headerStyle = {
+    fontWeight: "bold" as const,
+    color: "#FFFFFF",
+    backgroundColor: "#0F766E",
   };
 
-  for (const acc of collected) {
-    ws.addRow({
-      nis: sanitizeFormulaCell(acc.username),
-      nama_lengkap: sanitizeFormulaCell(acc.fullName),
-      grup_vpn: sanitizeFormulaCell(acc.groupName),
-      status: acc.isActive ? "AKTIF" : "NONAKTIF",
-      max_sesi: acc.maxSessions,
-      mulai_ujian: acc.examStartAt ? acc.examStartAt.toISOString() : "",
-      selesai_ujian: acc.examEndAt ? acc.examEndAt.toISOString() : "",
-      versi: acc.version,
-    });
-  }
+  const rows: Row[] = [
+    [
+      { value: "nis", type: String, ...headerStyle },
+      { value: "nama_lengkap", type: String, ...headerStyle },
+      { value: "grup_vpn", type: String, ...headerStyle },
+      { value: "status", type: String, ...headerStyle },
+      { value: "max_sesi", type: String, ...headerStyle },
+      { value: "mulai_ujian", type: String, ...headerStyle },
+      { value: "selesai_ujian", type: String, ...headerStyle },
+      { value: "versi", type: String, ...headerStyle },
+    ],
+    ...collected.map<Row>((acc) => [
+      { value: sanitizeFormulaCell(acc.username), type: String, format: "@" },
+      { value: sanitizeFormulaCell(acc.fullName), type: String },
+      { value: sanitizeFormulaCell(acc.groupName), type: String },
+      { value: acc.isActive ? "AKTIF" : "NONAKTIF", type: String },
+      { value: acc.maxSessions, type: Number },
+      {
+        value: acc.examStartAt ? acc.examStartAt.toISOString() : "",
+        type: String,
+      },
+      {
+        value: acc.examEndAt ? acc.examEndAt.toISOString() : "",
+        type: String,
+      },
+      { value: acc.version, type: Number },
+    ]),
+  ];
 
-  const buffer = Buffer.from(await wb.xlsx.writeBuffer());
+  const buffer = await writeXlsxFile(rows, {
+    sheet: "Data Akun VPN",
+    columns: [
+      { width: 18 },
+      { width: 28 },
+      { width: 18 },
+      { width: 14 },
+      { width: 12 },
+      { width: 22 },
+      { width: 22 },
+      { width: 10 },
+    ],
+  }).toBuffer();
 
   await recordAuditLog({
     actorId: auth.value.userId,
