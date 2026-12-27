@@ -55,6 +55,12 @@ module.exports = {
         APP_URL: process.env.APP_URL || "https://vpn-admin.smpn29jkt.sch.id",
         COOKIE_SECURE: process.env.COOKIE_SECURE || "true",
         VPN_SERVER_HOST: process.env.VPN_SERVER_HOST || "vpn.smpn29jkt.sch.id",
+        VPN_REMOTE_ID:
+          process.env.VPN_REMOTE_ID ||
+          process.env.VPN_SERVER_HOST ||
+          "vpn.smpn29jkt.sch.id",
+        VPN_CA_CERT_PATH:
+          process.env.VPN_CA_CERT_PATH || "/app/certs/fullchain.pem",
         VPN_DNS_WHITELIST_TARGET_IP:
           process.env.VPN_DNS_WHITELIST_TARGET_IP || "192.168.100.244",
       },
