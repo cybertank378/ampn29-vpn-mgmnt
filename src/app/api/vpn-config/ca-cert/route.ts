@@ -18,12 +18,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return toHttpResponse(certResult);
   }
 
+  const contentType =
+    parsed.data.format === "der"
+      ? "application/x-x509-ca-cert"
+      : "application/x-pem-file; charset=utf-8";
+
   return new NextResponse(new Uint8Array(certResult.value), {
     status: 200,
     headers: {
-      "Content-Type": "application/x-x509-ca-cert",
-      "Content-Disposition": 'attachment; filename="smpn29-vpn-ca.crt"',
-      "Cache-Control": "public, max-age=3600",
+      "Content-Type": contentType,
+      "Content-Disposition": 'inline; filename="smpn29-vpn-ca.crt"',
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      Pragma: "no-cache",
+      Expires: "0",
       "X-Content-Type-Options": "nosniff",
     },
   });
