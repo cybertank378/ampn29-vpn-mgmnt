@@ -1,67 +1,77 @@
 services:
-  smpn29-vpn-dns:
-    image: dockurr/dnsmasq
+  vpn-dns:
+    image: dockurr/dnsmasq:latest
     container_name: smpn29-vpn-dns
     restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
     volumes:
-      - ./dnsmasq.conf:/etc/dnsmasq.conf:ro
+      - /home/rahman/infra-vpn/dnsmasq.conf:/etc/dnsmasq.conf:ro
     networks:
       smpn29-vpn-network:
         ipv4_address: 172.28.0.2
 
-  smpn29-vpn-radius:
-    build:
-      context: .
-      dockerfile: Dockerfile.radius
+  vpn-radius:
+    image: smpn29-vpn-radius:local
     container_name: smpn29-vpn-radius
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
-      POSTGRES_HOST: ${POSTGRES_HOST:-smpn29-postgres}
-      POSTGRES_PORT: ${POSTGRES_PORT:-5432}
-      POSTGRES_DB: ${POSTGRES_DB:-vpn_db}
-      VPN_RADIUS_DB_USER: ${VPN_RADIUS_DB_USER:-vpn_radius}
-      VPN_RADIUS_DB_PASSWORD: ${VPN_RADIUS_DB_PASSWORD}
-      RADIUS_SHARED_SECRET: ${RADIUS_SHARED_SECRET}
-      VPN_IKEV2_IP: ${VPN_IKEV2_IP:-172.28.0.3}
+      VPN_DB_HOST: ${VPN_DB_HOST:-smpn29-postgres}
+      VPN_DB_PORT: ${VPN_DB_PORT:-5432}
+      VPN_DB_NAME: ${VPN_DB_NAME:-vpn_db}
+      VPN_DB_USER: ${VPN_DB_USER:-vpn_radius}
+      VPN_DB_PASSWORD: ${VPN_DB_PASSWORD}
+      RADIUS_SECRET: ${RADIUS_SECRET}
+    volumes:
+      - /home/rahman/infra-vpn/radius/sql:/etc/freeradius/3.0/mods-enabled/sql:ro
+      - /home/rahman/infra-vpn/radius/clients.conf:/etc/freeradius/3.0/clients.conf:ro
+      - /home/rahman/infra-vpn/radius/eap:/etc/freeradius/3.0/mods-enabled/eap:ro
+      - /home/rahman/infra-vpn/radius/default:/etc/freeradius/3.0/sites-enabled/default:ro
     networks:
       smpn29-vpn-network:
         ipv4_address: 172.28.0.4
       smpn29-db-network: {}
     depends_on:
-      - smpn29-vpn-dns
+      - vpn-dns
 
-  smpn29-vpn-ikev2:
-    build:
-      context: .
-      dockerfile: Dockerfile.vpn
+  vpn-ikev2:
+    image: smpn29-vpn-ikev2:local
     container_name: smpn29-vpn-ikev2
     restart: unless-stopped
     cap_add:
       - NET_ADMIN
       - NET_RAW
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.send_redirects=0
     ports:
       - "500:500/udp"
       - "4500:4500/udp"
-    env_file:
-      - .env
     environment:
-      VPN_DOMAIN: ${VPN_DOMAIN:-vpn.smpn29jkt.sch.id}
-      VPN_POOL_CIDR: ${VPN_POOL_CIDR:-10.10.0.0/22}
-      VPN_DNS_IP: ${VPN_DNS_IP:-172.28.0.2}
-      VPN_RADIUS_IP: ${VPN_RADIUS_IP:-172.28.0.4}
-      TRAEFIK_HOST_IP: ${TRAEFIK_HOST_IP:-192.168.100.244}
-      RADIUS_SHARED_SECRET: ${RADIUS_SHARED_SECRET}
+      VPN_DNS_NAME: ${VPN_DNS_NAME:-vpn.smpn29jkt.sch.id}
+      RADIUS_SECRET: ${RADIUS_SECRET}
+      VPN_SUBNET: ${VPN_SUBNET:-10.10.0.0/22}
+      DNS_IP: ${DNS_IP:-172.28.0.2}
+      TARGET_IP: ${TARGET_IP:-192.168.100.244}
+      ISOLATE_EXAM_ONLY: ${ISOLATE_EXAM_ONLY:-false}
     volumes:
-      - ${LETSENCRYPT_LIVE_DIR:-/etc/letsencrypt/live/vpn.smpn29jkt.sch.id}:/certs:ro
-      - ${VPN_CA_CERTS_HOST_DIR:-/var/lib/smpn29/vpn-certs}:/export-ca:rw
+      - /home/rahman/infra-vpn/strongswan/certs/fullchain.pem:/etc/ipsec.d/certs/fullchain.pem:ro
+      - /home/rahman/infra-vpn/strongswan/private/privkey.pem:/etc/ipsec.d/private/privkey.pem:ro
+      - /home/rahman/infra-vpn/strongswan/certs/ca.pem:/etc/ipsec.d/cacerts/ca.pem:ro
+      - /home/rahman/infra-vpn/strongswan/apply-firewall-internal.sh:/usr/local/bin/apply-firewall-internal.sh:ro
+      - /lib/modules:/lib/modules:ro
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        /usr/local/bin/apply-firewall-internal.sh
+        exec /entrypoint.sh
+    depends_on:
+      - vpn-dns
+      - vpn-radius
     networks:
       smpn29-vpn-network:
         ipv4_address: 172.28.0.3
-    depends_on:
-      - smpn29-vpn-radius
-      - smpn29-vpn-dns
 
 networks:
   smpn29-vpn-network:

@@ -8,6 +8,7 @@ import type { VpnAccountService } from "@/modules/vpn-accounts/application/servi
 import {
   createVpnAccountSchema,
   listVpnAccountsQuerySchema,
+  unblockVpnAccountSchema,
   updateVpnAccountSchema,
 } from "@/modules/vpn-accounts/infrastructure/validators/vpnAccount.validator";
 import { recordAuditLog } from "@/security/auditLogger";
@@ -271,6 +272,59 @@ export class VpnAccountController extends BaseController {
     return this.respond(ok(stripSensitiveFields(result.value)), {
       message:
         "Akun VPN siswa dipulihkan (tetap nonaktif sampai diaktifkan manual)",
+    });
+  }
+
+  public async unblock(
+    request: NextRequest,
+    rawId: string,
+  ): Promise<NextResponse> {
+    const auth = await requireAuth(request, {
+      permission: PERMISSIONS.VPN_ACCOUNTS_WRITE,
+      requireCsrf: true,
+    });
+    if (auth.isErr) {
+      return this.respond(auth);
+    }
+
+    const idResult = parseBigIntId(rawId);
+    if (idResult.isErr) {
+      return this.respond(idResult);
+    }
+
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch {
+      return this.respond(err(new ValidationError("Body JSON tidak valid")));
+    }
+
+    const parsed = unblockVpnAccountSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return this.respond(err(handleZodError(parsed.error)));
+    }
+
+    const result = await this.service.unblock(idResult.value);
+    if (result.isErr) {
+      return this.respond(result);
+    }
+
+    await recordAuditLog({
+      actorId: auth.value.userId,
+      action: "VPN_ACCOUNT_UNBLOCK",
+      resource: "vpn_accounts",
+      resourceId: result.value.account.id,
+      ipAddress: getIpAddress(request.headers),
+      metadata: {
+        username: result.value.account.username,
+        note: parsed.data.note,
+        previousBlockReason: result.value.previousBlockReason,
+        previousViolationCount: result.value.previousViolationCount,
+      },
+    });
+
+    return this.respond(ok(stripSensitiveFields(result.value.account)), {
+      message: "Blokir akun VPN siswa berhasil dibuka dan akses diaktifkan",
     });
   }
 }

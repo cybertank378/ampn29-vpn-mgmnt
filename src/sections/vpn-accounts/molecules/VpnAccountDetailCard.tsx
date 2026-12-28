@@ -21,11 +21,29 @@ export function VpnAccountDetailCard({ account }: VpnAccountDetailCardProps) {
           />
           <VpnAccountStatusBadge
             isActive={account.isActive}
+            isAutoBlocked={account.isAutoBlocked}
             deletedAt={account.deletedAt}
             examStartAt={account.examStartAt}
             examEndAt={account.examEndAt}
           />
         </Stack>
+        {account.isAutoBlocked || account.violationCount > 0 ? (
+          <VpnAccountDetailField
+            label="Pelanggaran Anomali Reconnect"
+            value={
+              account.blockReason
+                ? `${account.violationCount}x — ${account.blockReason}`
+                : `${account.violationCount}x disconnect > 5 menit`
+            }
+          />
+        ) : null}
+        {account.lastUnblockedAt ? (
+          <VpnAccountDetailField
+            label="Terakhir Dibuka Blokir (WIB)"
+            value={formatIndonesianDateTime(new Date(account.lastUnblockedAt))}
+            mono
+          />
+        ) : null}
         <VpnAccountDetailField label="Nama Lengkap" value={account.fullName} />
         <VpnAccountDetailField
           label="Grup VPN"

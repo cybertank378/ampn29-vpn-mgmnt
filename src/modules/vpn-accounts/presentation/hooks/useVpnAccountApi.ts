@@ -126,6 +126,14 @@ export function useVpnAccountApi() {
     return res.data;
   }, []);
 
+  const unblockAccount = useCallback(async (id: string, note: string) => {
+    const res = await execute<VpnAccountResponseDTO>(`/${id}/unblock`, {
+      method: "POST",
+      body: { note },
+    });
+    return res.data;
+  }, []);
+
   const bulkUpdateSchedule = useCallback(
     async (payload: {
       readonly ids: readonly string[];
@@ -192,6 +200,7 @@ export function useVpnAccountApi() {
     updateAccount,
     deleteAccount,
     restoreAccount,
+    unblockAccount,
     bulkUpdateSchedule,
     exportExcel,
   };

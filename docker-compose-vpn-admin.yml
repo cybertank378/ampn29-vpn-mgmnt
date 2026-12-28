@@ -41,6 +41,7 @@ services:
       - VPN_REMOTE_ID=${VPN_REMOTE_ID:-vpn.smpn29jkt.sch.id}
       - VPN_CA_CERT_PATH=${VPN_CA_CERT_PATH:-/app/certs/ca.pem}
       - VPN_DNS_WHITELIST_TARGET_IP=${VPN_DNS_WHITELIST_TARGET_IP:-192.168.100.244}
+      - ANOMALY_CRON_SECRET=${ANOMALY_CRON_SECRET:-}
     volumes:
       - vpn_admin_storage:/app/storage
       - vpn_admin_logs:/app/logs

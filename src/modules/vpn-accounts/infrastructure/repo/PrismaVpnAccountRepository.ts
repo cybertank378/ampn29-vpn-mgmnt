@@ -101,6 +101,22 @@ export class PrismaVpnAccountRepository
     });
   }
 
+  public async unblock(id: bigint, now: Date): Promise<VpnAccountRecord> {
+    return prisma.vpnAccount.update({
+      where: { id },
+      data: {
+        isAutoBlocked: false,
+        blockReason: null,
+        blockedAt: null,
+        violationCount: 0,
+        lastUnblockedAt: now,
+        isActive: true,
+        version: { increment: 1 },
+      },
+      select: buildVpnAccountSelect(),
+    });
+  }
+
   public async bulkUpdateSchedule(
     ids: readonly bigint[],
     data: {

@@ -6,6 +6,10 @@ import type { DeleteVpnAccountUseCase } from "@/modules/vpn-accounts/application
 import type { GetVpnAccountByIdUseCase } from "@/modules/vpn-accounts/application/usecases/GetVpnAccountByIdUseCase";
 import type { PaginateVpnAccountsUseCase } from "@/modules/vpn-accounts/application/usecases/PaginateVpnAccountsUseCase";
 import type { RestoreVpnAccountUseCase } from "@/modules/vpn-accounts/application/usecases/RestoreVpnAccountUseCase";
+import type {
+  UnblockVpnAccountOutput,
+  UnblockVpnAccountUseCase,
+} from "@/modules/vpn-accounts/application/usecases/UnblockVpnAccountUseCase";
 import type { UpdateVpnAccountUseCase } from "@/modules/vpn-accounts/application/usecases/UpdateVpnAccountUseCase";
 import type {
   CreateVpnAccountRequestDTO,
@@ -26,6 +30,7 @@ export class VpnAccountService {
   private readonly updateUseCase: UpdateVpnAccountUseCase;
   private readonly deleteUseCase: DeleteVpnAccountUseCase;
   private readonly restoreUseCase: RestoreVpnAccountUseCase;
+  private readonly unblockUseCase?: UnblockVpnAccountUseCase;
 
   constructor(deps: {
     readonly repository: VpnAccountRepositoryInterface;
@@ -35,6 +40,7 @@ export class VpnAccountService {
     readonly updateUseCase: UpdateVpnAccountUseCase;
     readonly deleteUseCase: DeleteVpnAccountUseCase;
     readonly restoreUseCase: RestoreVpnAccountUseCase;
+    readonly unblockUseCase?: UnblockVpnAccountUseCase;
   }) {
     this.repository = deps.repository;
     this.createUseCase = deps.createUseCase;
@@ -43,6 +49,7 @@ export class VpnAccountService {
     this.updateUseCase = deps.updateUseCase;
     this.deleteUseCase = deps.deleteUseCase;
     this.restoreUseCase = deps.restoreUseCase;
+    this.unblockUseCase = deps.unblockUseCase;
   }
 
   public create(
@@ -76,6 +83,15 @@ export class VpnAccountService {
 
   public restore(id: bigint): Promise<Result<VpnAccountResponseDTO, AppError>> {
     return this.restoreUseCase.execute(id);
+  }
+
+  public unblock(
+    id: bigint,
+  ): Promise<Result<UnblockVpnAccountOutput, AppError>> {
+    if (!this.unblockUseCase) {
+      throw new Error("UnblockVpnAccountUseCase belum dikonfigurasi");
+    }
+    return this.unblockUseCase.execute({ id });
   }
 
   public async getSummary(): Promise<Result<VpnAccountSummaryDTO, AppError>> {

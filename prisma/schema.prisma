@@ -62,26 +62,32 @@ model VpnGroup {
 }
 
 model VpnAccount {
-  id          BigInt    @id @default(autoincrement())
+  id              BigInt    @id @default(autoincrement())
   /// Untuk siswa gunakan NIS sebagai username
-  username    String    @unique @db.VarChar(64)
-  fullName    String    @map("full_name") @db.VarChar(120)
-  ntPassword  String    @map("nt_password") @db.Char(32)
-  groupName   String    @map("group_name") @db.VarChar(64)
-  groupId     Int?      @map("group_id")
-  isActive    Boolean   @default(true) @map("is_active")
-  maxSessions Int       @default(1) @map("max_sessions")
-  examStartAt DateTime? @map("exam_start_at")
-  examEndAt   DateTime? @map("exam_end_at")
-  version     Int       @default(1)
-  deletedAt   DateTime? @map("deleted_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
-  updatedAt   DateTime  @updatedAt @map("updated_at")
+  username        String    @unique @db.VarChar(64)
+  fullName        String    @map("full_name") @db.VarChar(120)
+  ntPassword      String    @map("nt_password") @db.Char(32)
+  groupName       String    @map("group_name") @db.VarChar(64)
+  groupId         Int?      @map("group_id")
+  isActive        Boolean   @default(true) @map("is_active")
+  isAutoBlocked   Boolean   @default(false) @map("is_auto_blocked")
+  blockReason     String?   @map("block_reason") @db.VarChar(500)
+  blockedAt       DateTime? @map("blocked_at")
+  violationCount  Int       @default(0) @map("violation_count")
+  lastUnblockedAt DateTime? @map("last_unblocked_at")
+  maxSessions     Int       @default(1) @map("max_sessions")
+  examStartAt     DateTime? @map("exam_start_at")
+  examEndAt       DateTime? @map("exam_end_at")
+  version         Int       @default(1)
+  deletedAt       DateTime? @map("deleted_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
 
   group VpnGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
 
   @@index([groupName])
   @@index([isActive, deletedAt, examStartAt, examEndAt])
+  @@index([isAutoBlocked, deletedAt])
   @@map("vpn_accounts")
 }
 
