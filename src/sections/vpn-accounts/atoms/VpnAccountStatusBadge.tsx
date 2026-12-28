@@ -2,6 +2,7 @@ import { StatusBadge } from "@/shared-ui/components/StatusBadge";
 
 export interface VpnAccountStatusBadgeProps {
   readonly isActive: boolean;
+  readonly isAutoBlocked?: boolean;
   readonly deletedAt: string | null;
   readonly examStartAt: string | null;
   readonly examEndAt: string | null;
@@ -9,12 +10,16 @@ export interface VpnAccountStatusBadgeProps {
 
 export function VpnAccountStatusBadge({
   isActive,
+  isAutoBlocked = false,
   deletedAt,
   examStartAt,
   examEndAt,
 }: VpnAccountStatusBadgeProps) {
   if (deletedAt) {
     return <StatusBadge label="Diarsipkan" tone="rose" />;
+  }
+  if (isAutoBlocked) {
+    return <StatusBadge label="Terblokir (Anomali)" tone="rose" />;
   }
   if (!isActive) {
     return <StatusBadge label="Nonaktif" tone="slate" />;

@@ -1,14 +1,14 @@
 #!/bin/sh
 set -eu
 
-VPN_DOMAIN="${VPN_DOMAIN:-vpn.smpn29jkt.sch.id}"
-VPN_POOL_CIDR="${VPN_POOL_CIDR:-10.10.0.0/22}"
-VPN_DNS_IP="${VPN_DNS_IP:-172.28.0.2}"
+VPN_DNS_NAME="${VPN_DNS_NAME:-vpn.smpn29jkt.sch.id}"
+VPN_SUBNET="${VPN_SUBNET:-10.10.0.0/22}"
+DNS_IP="${DNS_IP:-172.28.0.2}"
 VPN_RADIUS_IP="${VPN_RADIUS_IP:-172.28.0.4}"
-TRAEFIK_HOST_IP="${TRAEFIK_HOST_IP:-192.168.100.244}"
+TARGET_IP="${TARGET_IP:-192.168.100.244}"
 
-if [ -z "${RADIUS_SHARED_SECRET:-}" ]; then
-  echo "ERROR: RADIUS_SHARED_SECRET wajib diisi." >&2
+if [ -z "${RADIUS_SECRET:-}" ]; then
+  echo "ERROR: RADIUS_SECRET wajib diisi." >&2
   exit 1
 fi
 
@@ -37,7 +37,7 @@ eap-radius {
   servers {
     primary {
       address = ${VPN_RADIUS_IP}
-      secret = ${RADIUS_SHARED_SECRET}
+      secret = ${RADIUS_SECRET}
       auth_port = 1812
       acct_port = 1813
       nas_identifier = smpn29-vpn-ikev2
@@ -63,7 +63,7 @@ connections {
     local {
       auth = pubkey
       certs = server.pem
-      id = ${VPN_DOMAIN}
+      id = ${VPN_DNS_NAME}
     }
 
     remote {
@@ -84,8 +84,8 @@ connections {
 
 pools {
   smpn29_pool {
-    addrs = ${VPN_POOL_CIDR}
-    dns = ${VPN_DNS_IP}
+    addrs = ${VPN_SUBNET}
+    dns = ${DNS_IP}
   }
 }
 EOF
@@ -96,14 +96,14 @@ EOF
 #    - DROP seluruh trafik lainnya (internet, DoH, port admin, antar-siswa)
 iptables -F FORWARD
 iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-iptables -A FORWARD -s "${VPN_POOL_CIDR}" -d "${VPN_DNS_IP}" -p udp --dport 53 -j ACCEPT
-iptables -A FORWARD -s "${VPN_POOL_CIDR}" -d "${VPN_DNS_IP}" -p tcp --dport 53 -j ACCEPT
-iptables -A FORWARD -s "${VPN_POOL_CIDR}" -d "${TRAEFIK_HOST_IP}" -p tcp -m multiport --dports 80,443 -j ACCEPT
-iptables -A FORWARD -s "${VPN_POOL_CIDR}" -j DROP
+iptables -A FORWARD -s "${VPN_SUBNET}" -d "${DNS_IP}" -p udp --dport 53 -j ACCEPT
+iptables -A FORWARD -s "${VPN_SUBNET}" -d "${DNS_IP}" -p tcp --dport 53 -j ACCEPT
+iptables -A FORWARD -s "${VPN_SUBNET}" -d "${TARGET_IP}" -p tcp -m multiport --dports 80,443 -j ACCEPT
+iptables -A FORWARD -s "${VPN_SUBNET}" -j DROP
 
 # NAT trafik keluar siswa ke IP interface container menuju Traefik
 iptables -t nat -F POSTROUTING
-iptables -t nat -A POSTROUTING -s "${VPN_POOL_CIDR}" -d "${TRAEFIK_HOST_IP}" -j MASQUERADE
+iptables -t nat -A POSTROUTING -s "${VPN_SUBNET}" -d "${TARGET_IP}" -j MASQUERADE
 
 # 6. Jalankan charon di background sebentar untuk memuat swanctl, lalu wait
 /usr/lib/ipsec/charon &
@@ -117,6 +117,6 @@ for i in $(seq 1 20); do
 done
 
 swanctl --load-all
-echo "StrongSwan IKEv2 (eap-radius) aktif untuk ${VPN_DOMAIN}, pool ${VPN_POOL_CIDR}."
+echo "StrongSwan IKEv2 (eap-radius) aktif untuk ${VPN_DNS_NAME}, pool ${VPN_SUBNET}."
 
 wait "${CHARON_PID}"

@@ -29,6 +29,7 @@ export type AggregateVpnAccount = {
 export type VpnAccountAvgAggregateOutputType = {
   id: number | null
   groupId: number | null
+  violationCount: number | null
   maxSessions: number | null
   version: number | null
 }
@@ -36,6 +37,7 @@ export type VpnAccountAvgAggregateOutputType = {
 export type VpnAccountSumAggregateOutputType = {
   id: bigint | null
   groupId: number | null
+  violationCount: number | null
   maxSessions: number | null
   version: number | null
 }
@@ -48,6 +50,11 @@ export type VpnAccountMinAggregateOutputType = {
   groupName: string | null
   groupId: number | null
   isActive: boolean | null
+  isAutoBlocked: boolean | null
+  blockReason: string | null
+  blockedAt: Date | null
+  violationCount: number | null
+  lastUnblockedAt: Date | null
   maxSessions: number | null
   examStartAt: Date | null
   examEndAt: Date | null
@@ -65,6 +72,11 @@ export type VpnAccountMaxAggregateOutputType = {
   groupName: string | null
   groupId: number | null
   isActive: boolean | null
+  isAutoBlocked: boolean | null
+  blockReason: string | null
+  blockedAt: Date | null
+  violationCount: number | null
+  lastUnblockedAt: Date | null
   maxSessions: number | null
   examStartAt: Date | null
   examEndAt: Date | null
@@ -82,6 +94,11 @@ export type VpnAccountCountAggregateOutputType = {
   groupName: number
   groupId: number
   isActive: number
+  isAutoBlocked: number
+  blockReason: number
+  blockedAt: number
+  violationCount: number
+  lastUnblockedAt: number
   maxSessions: number
   examStartAt: number
   examEndAt: number
@@ -96,6 +113,7 @@ export type VpnAccountCountAggregateOutputType = {
 export type VpnAccountAvgAggregateInputType = {
   id?: true
   groupId?: true
+  violationCount?: true
   maxSessions?: true
   version?: true
 }
@@ -103,6 +121,7 @@ export type VpnAccountAvgAggregateInputType = {
 export type VpnAccountSumAggregateInputType = {
   id?: true
   groupId?: true
+  violationCount?: true
   maxSessions?: true
   version?: true
 }
@@ -115,6 +134,11 @@ export type VpnAccountMinAggregateInputType = {
   groupName?: true
   groupId?: true
   isActive?: true
+  isAutoBlocked?: true
+  blockReason?: true
+  blockedAt?: true
+  violationCount?: true
+  lastUnblockedAt?: true
   maxSessions?: true
   examStartAt?: true
   examEndAt?: true
@@ -132,6 +156,11 @@ export type VpnAccountMaxAggregateInputType = {
   groupName?: true
   groupId?: true
   isActive?: true
+  isAutoBlocked?: true
+  blockReason?: true
+  blockedAt?: true
+  violationCount?: true
+  lastUnblockedAt?: true
   maxSessions?: true
   examStartAt?: true
   examEndAt?: true
@@ -149,6 +178,11 @@ export type VpnAccountCountAggregateInputType = {
   groupName?: true
   groupId?: true
   isActive?: true
+  isAutoBlocked?: true
+  blockReason?: true
+  blockedAt?: true
+  violationCount?: true
+  lastUnblockedAt?: true
   maxSessions?: true
   examStartAt?: true
   examEndAt?: true
@@ -253,6 +287,11 @@ export type VpnAccountGroupByOutputType = {
   groupName: string
   groupId: number | null
   isActive: boolean
+  isAutoBlocked: boolean
+  blockReason: string | null
+  blockedAt: Date | null
+  violationCount: number
+  lastUnblockedAt: Date | null
   maxSessions: number
   examStartAt: Date | null
   examEndAt: Date | null
@@ -293,6 +332,11 @@ export type VpnAccountWhereInput = {
   groupName?: Prisma.StringFilter<"VpnAccount"> | string
   groupId?: Prisma.IntNullableFilter<"VpnAccount"> | number | null
   isActive?: Prisma.BoolFilter<"VpnAccount"> | boolean
+  isAutoBlocked?: Prisma.BoolFilter<"VpnAccount"> | boolean
+  blockReason?: Prisma.StringNullableFilter<"VpnAccount"> | string | null
+  blockedAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
+  violationCount?: Prisma.IntFilter<"VpnAccount"> | number
+  lastUnblockedAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
   maxSessions?: Prisma.IntFilter<"VpnAccount"> | number
   examStartAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
   examEndAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
@@ -311,6 +355,11 @@ export type VpnAccountOrderByWithRelationInput = {
   groupName?: Prisma.SortOrder
   groupId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isAutoBlocked?: Prisma.SortOrder
+  blockReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  blockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  violationCount?: Prisma.SortOrder
+  lastUnblockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   maxSessions?: Prisma.SortOrder
   examStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
   examEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -332,6 +381,11 @@ export type VpnAccountWhereUniqueInput = Prisma.AtLeast<{
   groupName?: Prisma.StringFilter<"VpnAccount"> | string
   groupId?: Prisma.IntNullableFilter<"VpnAccount"> | number | null
   isActive?: Prisma.BoolFilter<"VpnAccount"> | boolean
+  isAutoBlocked?: Prisma.BoolFilter<"VpnAccount"> | boolean
+  blockReason?: Prisma.StringNullableFilter<"VpnAccount"> | string | null
+  blockedAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
+  violationCount?: Prisma.IntFilter<"VpnAccount"> | number
+  lastUnblockedAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
   maxSessions?: Prisma.IntFilter<"VpnAccount"> | number
   examStartAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
   examEndAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
@@ -350,6 +404,11 @@ export type VpnAccountOrderByWithAggregationInput = {
   groupName?: Prisma.SortOrder
   groupId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isAutoBlocked?: Prisma.SortOrder
+  blockReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  blockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  violationCount?: Prisma.SortOrder
+  lastUnblockedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   maxSessions?: Prisma.SortOrder
   examStartAt?: Prisma.SortOrderInput | Prisma.SortOrder
   examEndAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -375,6 +434,11 @@ export type VpnAccountScalarWhereWithAggregatesInput = {
   groupName?: Prisma.StringWithAggregatesFilter<"VpnAccount"> | string
   groupId?: Prisma.IntNullableWithAggregatesFilter<"VpnAccount"> | number | null
   isActive?: Prisma.BoolWithAggregatesFilter<"VpnAccount"> | boolean
+  isAutoBlocked?: Prisma.BoolWithAggregatesFilter<"VpnAccount"> | boolean
+  blockReason?: Prisma.StringNullableWithAggregatesFilter<"VpnAccount"> | string | null
+  blockedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"VpnAccount"> | Date | string | null
+  violationCount?: Prisma.IntWithAggregatesFilter<"VpnAccount"> | number
+  lastUnblockedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"VpnAccount"> | Date | string | null
   maxSessions?: Prisma.IntWithAggregatesFilter<"VpnAccount"> | number
   examStartAt?: Prisma.DateTimeNullableWithAggregatesFilter<"VpnAccount"> | Date | string | null
   examEndAt?: Prisma.DateTimeNullableWithAggregatesFilter<"VpnAccount"> | Date | string | null
@@ -391,6 +455,11 @@ export type VpnAccountCreateInput = {
   ntPassword: string
   groupName: string
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: string | null
+  blockedAt?: Date | string | null
+  violationCount?: number
+  lastUnblockedAt?: Date | string | null
   maxSessions?: number
   examStartAt?: Date | string | null
   examEndAt?: Date | string | null
@@ -409,6 +478,11 @@ export type VpnAccountUncheckedCreateInput = {
   groupName: string
   groupId?: number | null
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: string | null
+  blockedAt?: Date | string | null
+  violationCount?: number
+  lastUnblockedAt?: Date | string | null
   maxSessions?: number
   examStartAt?: Date | string | null
   examEndAt?: Date | string | null
@@ -425,6 +499,11 @@ export type VpnAccountUpdateInput = {
   ntPassword?: Prisma.StringFieldUpdateOperationsInput | string
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAutoBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  violationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUnblockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   maxSessions?: Prisma.IntFieldUpdateOperationsInput | number
   examStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   examEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -443,6 +522,11 @@ export type VpnAccountUncheckedUpdateInput = {
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAutoBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  violationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUnblockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   maxSessions?: Prisma.IntFieldUpdateOperationsInput | number
   examStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   examEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -460,6 +544,11 @@ export type VpnAccountCreateManyInput = {
   groupName: string
   groupId?: number | null
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: string | null
+  blockedAt?: Date | string | null
+  violationCount?: number
+  lastUnblockedAt?: Date | string | null
   maxSessions?: number
   examStartAt?: Date | string | null
   examEndAt?: Date | string | null
@@ -476,6 +565,11 @@ export type VpnAccountUpdateManyMutationInput = {
   ntPassword?: Prisma.StringFieldUpdateOperationsInput | string
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAutoBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  violationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUnblockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   maxSessions?: Prisma.IntFieldUpdateOperationsInput | number
   examStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   examEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -493,6 +587,11 @@ export type VpnAccountUncheckedUpdateManyInput = {
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   groupId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAutoBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  violationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUnblockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   maxSessions?: Prisma.IntFieldUpdateOperationsInput | number
   examStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   examEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -520,6 +619,11 @@ export type VpnAccountCountOrderByAggregateInput = {
   groupName?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isAutoBlocked?: Prisma.SortOrder
+  blockReason?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrder
+  violationCount?: Prisma.SortOrder
+  lastUnblockedAt?: Prisma.SortOrder
   maxSessions?: Prisma.SortOrder
   examStartAt?: Prisma.SortOrder
   examEndAt?: Prisma.SortOrder
@@ -532,6 +636,7 @@ export type VpnAccountCountOrderByAggregateInput = {
 export type VpnAccountAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
+  violationCount?: Prisma.SortOrder
   maxSessions?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
@@ -544,6 +649,11 @@ export type VpnAccountMaxOrderByAggregateInput = {
   groupName?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isAutoBlocked?: Prisma.SortOrder
+  blockReason?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrder
+  violationCount?: Prisma.SortOrder
+  lastUnblockedAt?: Prisma.SortOrder
   maxSessions?: Prisma.SortOrder
   examStartAt?: Prisma.SortOrder
   examEndAt?: Prisma.SortOrder
@@ -561,6 +671,11 @@ export type VpnAccountMinOrderByAggregateInput = {
   groupName?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isAutoBlocked?: Prisma.SortOrder
+  blockReason?: Prisma.SortOrder
+  blockedAt?: Prisma.SortOrder
+  violationCount?: Prisma.SortOrder
+  lastUnblockedAt?: Prisma.SortOrder
   maxSessions?: Prisma.SortOrder
   examStartAt?: Prisma.SortOrder
   examEndAt?: Prisma.SortOrder
@@ -573,6 +688,7 @@ export type VpnAccountMinOrderByAggregateInput = {
 export type VpnAccountSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   groupId?: Prisma.SortOrder
+  violationCount?: Prisma.SortOrder
   maxSessions?: Prisma.SortOrder
   version?: Prisma.SortOrder
 }
@@ -634,6 +750,11 @@ export type VpnAccountCreateWithoutGroupInput = {
   ntPassword: string
   groupName: string
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: string | null
+  blockedAt?: Date | string | null
+  violationCount?: number
+  lastUnblockedAt?: Date | string | null
   maxSessions?: number
   examStartAt?: Date | string | null
   examEndAt?: Date | string | null
@@ -650,6 +771,11 @@ export type VpnAccountUncheckedCreateWithoutGroupInput = {
   ntPassword: string
   groupName: string
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: string | null
+  blockedAt?: Date | string | null
+  violationCount?: number
+  lastUnblockedAt?: Date | string | null
   maxSessions?: number
   examStartAt?: Date | string | null
   examEndAt?: Date | string | null
@@ -696,6 +822,11 @@ export type VpnAccountScalarWhereInput = {
   groupName?: Prisma.StringFilter<"VpnAccount"> | string
   groupId?: Prisma.IntNullableFilter<"VpnAccount"> | number | null
   isActive?: Prisma.BoolFilter<"VpnAccount"> | boolean
+  isAutoBlocked?: Prisma.BoolFilter<"VpnAccount"> | boolean
+  blockReason?: Prisma.StringNullableFilter<"VpnAccount"> | string | null
+  blockedAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
+  violationCount?: Prisma.IntFilter<"VpnAccount"> | number
+  lastUnblockedAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
   maxSessions?: Prisma.IntFilter<"VpnAccount"> | number
   examStartAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
   examEndAt?: Prisma.DateTimeNullableFilter<"VpnAccount"> | Date | string | null
@@ -712,6 +843,11 @@ export type VpnAccountCreateManyGroupInput = {
   ntPassword: string
   groupName: string
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: string | null
+  blockedAt?: Date | string | null
+  violationCount?: number
+  lastUnblockedAt?: Date | string | null
   maxSessions?: number
   examStartAt?: Date | string | null
   examEndAt?: Date | string | null
@@ -728,6 +864,11 @@ export type VpnAccountUpdateWithoutGroupInput = {
   ntPassword?: Prisma.StringFieldUpdateOperationsInput | string
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAutoBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  violationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUnblockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   maxSessions?: Prisma.IntFieldUpdateOperationsInput | number
   examStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   examEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -744,6 +885,11 @@ export type VpnAccountUncheckedUpdateWithoutGroupInput = {
   ntPassword?: Prisma.StringFieldUpdateOperationsInput | string
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAutoBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  violationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUnblockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   maxSessions?: Prisma.IntFieldUpdateOperationsInput | number
   examStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   examEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -760,6 +906,11 @@ export type VpnAccountUncheckedUpdateManyWithoutGroupInput = {
   ntPassword?: Prisma.StringFieldUpdateOperationsInput | string
   groupName?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isAutoBlocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  blockReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  violationCount?: Prisma.IntFieldUpdateOperationsInput | number
+  lastUnblockedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   maxSessions?: Prisma.IntFieldUpdateOperationsInput | number
   examStartAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   examEndAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -779,6 +930,11 @@ export type VpnAccountSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   groupName?: boolean
   groupId?: boolean
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: boolean
+  blockedAt?: boolean
+  violationCount?: boolean
+  lastUnblockedAt?: boolean
   maxSessions?: boolean
   examStartAt?: boolean
   examEndAt?: boolean
@@ -797,6 +953,11 @@ export type VpnAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   groupName?: boolean
   groupId?: boolean
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: boolean
+  blockedAt?: boolean
+  violationCount?: boolean
+  lastUnblockedAt?: boolean
   maxSessions?: boolean
   examStartAt?: boolean
   examEndAt?: boolean
@@ -815,6 +976,11 @@ export type VpnAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   groupName?: boolean
   groupId?: boolean
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: boolean
+  blockedAt?: boolean
+  violationCount?: boolean
+  lastUnblockedAt?: boolean
   maxSessions?: boolean
   examStartAt?: boolean
   examEndAt?: boolean
@@ -833,6 +999,11 @@ export type VpnAccountSelectScalar = {
   groupName?: boolean
   groupId?: boolean
   isActive?: boolean
+  isAutoBlocked?: boolean
+  blockReason?: boolean
+  blockedAt?: boolean
+  violationCount?: boolean
+  lastUnblockedAt?: boolean
   maxSessions?: boolean
   examStartAt?: boolean
   examEndAt?: boolean
@@ -842,7 +1013,7 @@ export type VpnAccountSelectScalar = {
   updatedAt?: boolean
 }
 
-export type VpnAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "fullName" | "ntPassword" | "groupName" | "groupId" | "isActive" | "maxSessions" | "examStartAt" | "examEndAt" | "version" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["vpnAccount"]>
+export type VpnAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "username" | "fullName" | "ntPassword" | "groupName" | "groupId" | "isActive" | "isAutoBlocked" | "blockReason" | "blockedAt" | "violationCount" | "lastUnblockedAt" | "maxSessions" | "examStartAt" | "examEndAt" | "version" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["vpnAccount"]>
 export type VpnAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   group?: boolean | Prisma.VpnAccount$groupArgs<ExtArgs>
 }
@@ -869,6 +1040,11 @@ export type $VpnAccountPayload<ExtArgs extends runtime.Types.Extensions.Internal
     groupName: string
     groupId: number | null
     isActive: boolean
+    isAutoBlocked: boolean
+    blockReason: string | null
+    blockedAt: Date | null
+    violationCount: number
+    lastUnblockedAt: Date | null
     maxSessions: number
     examStartAt: Date | null
     examEndAt: Date | null
@@ -1307,6 +1483,11 @@ export interface VpnAccountFieldRefs {
   readonly groupName: Prisma.FieldRef<"VpnAccount", 'String'>
   readonly groupId: Prisma.FieldRef<"VpnAccount", 'Int'>
   readonly isActive: Prisma.FieldRef<"VpnAccount", 'Boolean'>
+  readonly isAutoBlocked: Prisma.FieldRef<"VpnAccount", 'Boolean'>
+  readonly blockReason: Prisma.FieldRef<"VpnAccount", 'String'>
+  readonly blockedAt: Prisma.FieldRef<"VpnAccount", 'DateTime'>
+  readonly violationCount: Prisma.FieldRef<"VpnAccount", 'Int'>
+  readonly lastUnblockedAt: Prisma.FieldRef<"VpnAccount", 'DateTime'>
   readonly maxSessions: Prisma.FieldRef<"VpnAccount", 'Int'>
   readonly examStartAt: Prisma.FieldRef<"VpnAccount", 'DateTime'>
   readonly examEndAt: Prisma.FieldRef<"VpnAccount", 'DateTime'>

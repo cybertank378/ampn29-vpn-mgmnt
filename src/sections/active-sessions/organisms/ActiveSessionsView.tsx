@@ -3,9 +3,14 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ActiveSessionResponseDTO } from "@/modules/active-sessions/domain/dto/ActiveSessionDTO";
 import { useActiveSessionApi } from "@/modules/active-sessions/presentation/hooks/useActiveSessionApi";
+import { useVpnAccountApi } from "@/modules/vpn-accounts/presentation/hooks/useVpnAccountApi";
 import { ActiveSessionHeaderView } from "@/sections/active-sessions/molecules/ActiveSessionHeaderView";
 import { ActiveSessionTableView } from "@/sections/active-sessions/molecules/ActiveSessionTableView";
 import { ForceCloseSessionModal } from "@/sections/active-sessions/molecules/ForceCloseSessionModal";
+import {
+  UnblockVpnAccountModal,
+  type UnblockVpnAccountTarget,
+} from "@/sections/vpn-accounts/molecules/UnblockVpnAccountModal";
 import { PageShell } from "@/shared-ui/components/PageShell";
 import { Stack } from "@/shared-ui/components/Stack";
 import { StatusBadge } from "@/shared-ui/components/StatusBadge";
@@ -23,12 +28,17 @@ export function ActiveSessionsView() {
     fetchSummary,
     forceCloseSession,
   } = useActiveSessionApi();
+  const { unblockAccount } = useVpnAccountApi();
 
   const [search, setSearch] = useState("");
   const [clientIp, setClientIp] = useState("");
   const [targetSession, setTargetSession] =
     useState<ActiveSessionResponseDTO | null>(null);
   const [reason, setReason] = useState("");
+  const [unblockTarget, setUnblockTarget] =
+    useState<UnblockVpnAccountTarget | null>(null);
+  const [unblockNote, setUnblockNote] = useState("");
+  const [unblockError, setUnblockError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const reloadAll = useCallback(async () => {
@@ -61,6 +71,28 @@ export function ActiveSessionsView() {
       );
     }
   }, [targetSession, reason, forceCloseSession, reloadAll]);
+
+  const handleConfirmUnblock = useCallback(async () => {
+    if (!unblockTarget) return;
+    const trimmed = unblockNote.trim();
+    if (trimmed.length < 5) {
+      setUnblockError("Catatan verifikasi jaringan HP minimal 5 karakter");
+      return;
+    }
+    setUnblockError(null);
+    try {
+      await unblockAccount(unblockTarget.id, trimmed);
+      setUnblockTarget(null);
+      setUnblockNote("");
+      await reloadAll();
+    } catch (caught) {
+      setUnblockError(
+        caught instanceof Error
+          ? caught.message
+          : "Gagal membuka blokir akun VPN siswa",
+      );
+    }
+  }, [unblockTarget, unblockNote, unblockAccount, reloadAll]);
 
   const poolTone =
     (summary?.utilizationPercent ?? 0) >= 85
@@ -125,6 +157,17 @@ export function ActiveSessionsView() {
           setReason("");
           setTargetSession(row);
         }}
+        onRequestUnblock={(row) => {
+          if (!row.vpnAccountId) return;
+          setUnblockNote("");
+          setUnblockError(null);
+          setUnblockTarget({
+            id: row.vpnAccountId,
+            username: row.username,
+            blockReason: row.blockReason ?? null,
+            violationCount: row.violationCount ?? 0,
+          });
+        }}
       />
 
       <ForceCloseSessionModal
@@ -133,6 +176,15 @@ export function ActiveSessionsView() {
         onReasonChange={setReason}
         onClose={() => setTargetSession(null)}
         onSubmit={() => void handleConfirmForceClose()}
+      />
+
+      <UnblockVpnAccountModal
+        target={unblockTarget}
+        note={unblockNote}
+        formError={unblockError}
+        onNoteChange={setUnblockNote}
+        onClose={() => setUnblockTarget(null)}
+        onSubmit={() => void handleConfirmUnblock()}
       />
     </PageShell>
   );

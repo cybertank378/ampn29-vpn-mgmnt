@@ -23,5 +23,6 @@ export interface VpnAccountRepositoryInterface {
   ): Promise<VpnAccountRecord | null>;
   softDelete(id: bigint, now: Date): Promise<VpnAccountRecord>;
   restore(id: bigint): Promise<VpnAccountRecord>;
+  unblock?(id: bigint, now: Date): Promise<VpnAccountRecord>;
   getSummary(now: Date): Promise<VpnAccountSummaryDTO>;
 }

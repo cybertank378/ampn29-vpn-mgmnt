@@ -13,9 +13,10 @@ export type CaCertFormat = "pem" | "der";
 const ALLOWED_CERT_EXTENSIONS = new Set([".pem", ".crt"]);
 
 const DEFAULT_PUBLIC_CA_PATHS: readonly string[] = [
-  "/app/certs/fullchain.pem",
+  "/app/certs/ca.pem",
   "/app/certs/ca.crt",
   "/app/certs/chain.pem",
+  "/app/certs/fullchain.pem",
 ];
 
 function isSafePublicCertPath(rawPath: string): boolean {

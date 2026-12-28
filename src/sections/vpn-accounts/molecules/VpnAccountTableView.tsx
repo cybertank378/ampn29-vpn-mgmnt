@@ -20,6 +20,7 @@ export interface VpnAccountTableViewProps {
   readonly onViewDetail: (id: string) => void;
   readonly onToggleActive: (row: VpnAccountResponseDTO) => void;
   readonly onQuickResetPassword: (row: VpnAccountResponseDTO) => void;
+  readonly onRequestUnblock?: (row: VpnAccountResponseDTO) => void;
 }
 
 export function VpnAccountTableView({
@@ -31,6 +32,7 @@ export function VpnAccountTableView({
   onViewDetail,
   onToggleActive,
   onQuickResetPassword,
+  onRequestUnblock,
 }: VpnAccountTableViewProps) {
   const selectableRows = rows.filter((row) => !row.deletedAt);
   const allSelected =
@@ -90,12 +92,22 @@ export function VpnAccountTableView({
       header: "Status",
       align: "center",
       render: (row) => (
-        <VpnAccountStatusBadge
-          isActive={row.isActive}
-          deletedAt={row.deletedAt}
-          examStartAt={row.examStartAt}
-          examEndAt={row.examEndAt}
-        />
+        <Stack gap="1" align="center">
+          <VpnAccountStatusBadge
+            isActive={row.isActive}
+            isAutoBlocked={row.isAutoBlocked}
+            deletedAt={row.deletedAt}
+            examStartAt={row.examStartAt}
+            examEndAt={row.examEndAt}
+          />
+          {row.isAutoBlocked || row.violationCount > 0 ? (
+            <Text variant="muted" size="xs">
+              {row.blockReason
+                ? `${row.violationCount}x — ${row.blockReason}`
+                : `${row.violationCount}x disconnect > 5m`}
+            </Text>
+          ) : null}
+        </Stack>
       ),
     },
     {
@@ -103,7 +115,7 @@ export function VpnAccountTableView({
       header: "Aksi",
       align: "right",
       render: (row) => (
-        <Stack direction="row" justify="end" gap="2">
+        <Stack direction="row" justify="end" gap="2" wrap>
           <ActionButton
             variant="secondary"
             size="sm"
@@ -111,7 +123,16 @@ export function VpnAccountTableView({
           >
             Detail
           </ActionButton>
-          {!row.deletedAt ? (
+          {!row.deletedAt && row.isAutoBlocked && onRequestUnblock ? (
+            <ActionButton
+              variant="primary"
+              size="sm"
+              onClick={() => onRequestUnblock(row)}
+            >
+              Buka Blokir
+            </ActionButton>
+          ) : null}
+          {!row.deletedAt && !row.isAutoBlocked ? (
             <ActionButton
               variant="secondary"
               size="sm"

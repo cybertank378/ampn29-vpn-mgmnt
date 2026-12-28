@@ -10,6 +10,7 @@ export interface VpnAccountDetailHeaderViewProps {
   readonly isExpired: boolean;
   readonly onBack: () => void;
   readonly onExtendSession: () => void;
+  readonly onRequestUnblock?: () => void;
   readonly onEdit: () => void;
   readonly onDelete: () => void;
   readonly onRestore: () => void;
@@ -20,6 +21,7 @@ export function VpnAccountDetailHeaderView({
   isExpired,
   onBack,
   onExtendSession,
+  onRequestUnblock,
   onEdit,
   onDelete,
   onRestore,
@@ -31,6 +33,14 @@ export function VpnAccountDetailHeaderView({
         <ActionButton variant="secondary" onClick={onBack}>
           Kembali
         </ActionButton>
+        {account &&
+        !account.deletedAt &&
+        account.isAutoBlocked &&
+        onRequestUnblock ? (
+          <ActionButton variant="primary" onClick={onRequestUnblock}>
+            Buka Blokir
+          </ActionButton>
+        ) : null}
         {account && !account.deletedAt ? (
           <ActionButton
             variant={isExpired ? "primary" : "secondary"}
