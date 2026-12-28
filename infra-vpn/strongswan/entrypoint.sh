@@ -1,122 +1,99 @@
-#!/bin/sh
-set -eu
+#!/usr/bin/env bash
+set -euo pipefail
 
 VPN_DNS_NAME="${VPN_DNS_NAME:-vpn.smpn29jkt.sch.id}"
 VPN_SUBNET="${VPN_SUBNET:-10.10.0.0/22}"
 DNS_IP="${DNS_IP:-172.28.0.2}"
-VPN_RADIUS_IP="${VPN_RADIUS_IP:-172.28.0.4}"
+RADIUS_IP="${RADIUS_IP:-172.28.0.4}"
 TARGET_IP="${TARGET_IP:-192.168.100.244}"
+ISOLATE_EXAM_ONLY="${ISOLATE_EXAM_ONLY:-false}"
+OUT_IF="$(ip route | awk '/default/ {print $5; exit}')"
 
 if [ -z "${RADIUS_SECRET:-}" ]; then
   echo "ERROR: RADIUS_SECRET wajib diisi." >&2
   exit 1
 fi
 
-# 1. Aktifkan IP forwarding
-sysctl -w net.ipv4.ip_forward=1 >/dev/null
+# 1. Konfigurasi plugin eap-radius di StrongSwan
+cat > /etc/strongswan.d/charon/eap-radius.conf <<INNER_EOF
+eap-radius {
+    load = yes
+    accounting = yes
+    servers {
+        smpn29 {
+            address = ${RADIUS_IP}
+            secret = "${RADIUS_SECRET}"
+            auth_port = 1812
+            acct_port = 1813
+        }
+    }
+}
+INNER_EOF
 
-# 2. Pasang sertifikat TLS Let's Encrypt ke direktori swanctl
-mkdir -p /etc/swanctl/x509 /etc/swanctl/private /etc/swanctl/x509ca /etc/swanctl/conf.d
-cp /certs/fullchain.pem /etc/swanctl/x509/server.pem
-cp /certs/privkey.pem /etc/swanctl/private/server.key
-cp /certs/chain.pem /etc/swanctl/x509ca/chain.pem
-chmod 600 /etc/swanctl/private/server.key
+# 2. Konfigurasi IKEv2 (fragmentation + modp4096 untuk menghindari putaran N(INVAL_KE))
+cat > /etc/ipsec.conf <<INNER_EOF
+config setup
+    charondebug="ike 1, knl 1, cfg 1"
+    uniqueids=never
 
-# Ekspor hanya sertifikat publik CA/chain ke folder bersama web admin (tanpa private key)
-if [ -d /export-ca ] && [ -f /certs/chain.pem ]; then
-  cp /certs/chain.pem /export-ca/ca.crt
-  chmod 644 /export-ca/ca.crt
+conn smpn29-ikev2
+    auto=add
+    compress=no
+    type=tunnel
+    keyexchange=ikev2
+    ike=aes256gcm16-prfsha384-modp4096,aes256gcm16-prfsha384-ecp384,aes256-sha256-modp2048!
+    esp=aes256gcm16-modp4096,aes256gcm16-ecp384,aes256-sha256-modp2048!
+    fragmentation=yes
+    forceencaps=yes
+    dpdaction=clear
+    dpddelay=300s
+    rekey=no
+    left=%any
+    leftid=@${VPN_DNS_NAME}
+    leftcert=fullchain.pem
+    leftsendcert=always
+    leftsubnet=0.0.0.0/0
+    right=%any
+    rightid=%any
+    rightauth=eap-radius
+    rightsourceip=${VPN_SUBNET}
+    rightdns=${DNS_IP}
+    rightsendcert=never
+    eap_identity=%identity
+INNER_EOF
+
+echo ': RSA "privkey.pem"' > /etc/ipsec.secrets
+chmod 600 /etc/ipsec.secrets
+
+# 3. Terapkan firewall tunggal (tidak menimpa chain FORWARD secara destruktif)
+if [ -x /usr/local/bin/apply-firewall-internal.sh ]; then
+  VPN_SUBNET="${VPN_SUBNET}" \
+  DNS_IP="${DNS_IP}" \
+  TARGET_IP="${TARGET_IP}" \
+  ISOLATE_EXAM_ONLY="${ISOLATE_EXAM_ONLY}" \
+  /usr/local/bin/apply-firewall-internal.sh
+else
+  iptables -t nat -C POSTROUTING -s "${VPN_SUBNET}" -o "${OUT_IF}" -j MASQUERADE 2>/dev/null || \
+    iptables -t nat -A POSTROUTING -s "${VPN_SUBNET}" -o "${OUT_IF}" -j MASQUERADE
+
+  iptables -N SMPN29_ISOLATE 2>/dev/null || iptables -F SMPN29_ISOLATE
+  iptables -A SMPN29_ISOLATE -m conntrack --ctstate INVALID -j DROP
+  iptables -A SMPN29_ISOLATE -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+  iptables -A SMPN29_ISOLATE -s "${VPN_SUBNET}" -d "${DNS_IP}" -p udp --dport 53 -j ACCEPT
+  iptables -A SMPN29_ISOLATE -s "${VPN_SUBNET}" -d "${DNS_IP}" -p tcp --dport 53 -j ACCEPT
+  iptables -A SMPN29_ISOLATE -s "${VPN_SUBNET}" -d "${TARGET_IP}" -p tcp --dport 80 -j ACCEPT
+  iptables -A SMPN29_ISOLATE -s "${VPN_SUBNET}" -d "${TARGET_IP}" -p tcp --dport 443 -j ACCEPT
+
+  if [ "${ISOLATE_EXAM_ONLY}" = "true" ]; then
+    iptables -A SMPN29_ISOLATE -s "${VPN_SUBNET}" -j DROP
+    iptables -A SMPN29_ISOLATE -d "${VPN_SUBNET}" -j DROP
+  else
+    iptables -A SMPN29_ISOLATE -s "${VPN_SUBNET}" -j ACCEPT
+    iptables -A SMPN29_ISOLATE -d "${VPN_SUBNET}" -j ACCEPT
+  fi
+
+  iptables -D FORWARD -j SMPN29_ISOLATE 2>/dev/null || true
+  iptables -I FORWARD 1 -j SMPN29_ISOLATE
 fi
 
-# 3. Konfigurasi plugin eap-radius di StrongSwan
-cat >/etc/strongswan.d/charon/eap-radius.conf <<EOF
-eap-radius {
-  load = yes
-  accounting = yes
-  accounting_requires_vip = yes
-  servers {
-    primary {
-      address = ${VPN_RADIUS_IP}
-      secret = ${RADIUS_SECRET}
-      auth_port = 1812
-      acct_port = 1813
-      nas_identifier = smpn29-vpn-ikev2
-    }
-  }
-}
-EOF
-
-# 4. Konfigurasi koneksi IKEv2 (EAP-MSCHAPv2 via RADIUS, pool 10.10.0.0/22)
-cat >/etc/swanctl/conf.d/smpn29-ikev2.conf <<EOF
-connections {
-  ikev2-eap-radius {
-    version = 2
-    proposals = aes256gcm16-prfsha384-ecp384,aes256-sha256-modp2048,aes128-sha256-ecp256
-    local_addrs = %any
-    pools = smpn29_pool
-    send_cert = always
-    dpd_delay = 30s
-    dpd_timeout = 120s
-    fragmentation = yes
-    unique = never
-
-    local {
-      auth = pubkey
-      certs = server.pem
-      id = ${VPN_DNS_NAME}
-    }
-
-    remote {
-      auth = eap-radius
-      eap_id = %any
-    }
-
-    children {
-      net {
-        local_ts = 0.0.0.0/0
-        esp_proposals = aes256gcm16-ecp384,aes256-sha256-modp2048,aes128-sha256
-        dpd_action = clear
-        close_action = clear
-      }
-    }
-  }
-}
-
-pools {
-  smpn29_pool {
-    addrs = ${VPN_SUBNET}
-    dns = ${DNS_IP}
-  }
-}
-EOF
-
-# 5. Isolasi firewall ketat untuk subnet siswa (10.10.0.0/22)
-#    - Izinkan hanya DNS whitelist ke 172.28.0.2:53 (UDP/TCP)
-#    - Izinkan hanya HTTP/HTTPS ke Traefik 192.168.100.244:80,443
-#    - DROP seluruh trafik lainnya (internet, DoH, port admin, antar-siswa)
-iptables -F FORWARD
-iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-iptables -A FORWARD -s "${VPN_SUBNET}" -d "${DNS_IP}" -p udp --dport 53 -j ACCEPT
-iptables -A FORWARD -s "${VPN_SUBNET}" -d "${DNS_IP}" -p tcp --dport 53 -j ACCEPT
-iptables -A FORWARD -s "${VPN_SUBNET}" -d "${TARGET_IP}" -p tcp -m multiport --dports 80,443 -j ACCEPT
-iptables -A FORWARD -s "${VPN_SUBNET}" -j DROP
-
-# NAT trafik keluar siswa ke IP interface container menuju Traefik
-iptables -t nat -F POSTROUTING
-iptables -t nat -A POSTROUTING -s "${VPN_SUBNET}" -d "${TARGET_IP}" -j MASQUERADE
-
-# 6. Jalankan charon di background sebentar untuk memuat swanctl, lalu wait
-/usr/lib/ipsec/charon &
-CHARON_PID=$!
-
-for i in $(seq 1 20); do
-  if [ -S /var/run/charon.vici ]; then
-    break
-  fi
-  sleep 0.5
-done
-
-swanctl --load-all
-echo "StrongSwan IKEv2 (eap-radius) aktif untuk ${VPN_DNS_NAME}, pool ${VPN_SUBNET}."
-
-wait "${CHARON_PID}"
+exec ipsec start --nofork
