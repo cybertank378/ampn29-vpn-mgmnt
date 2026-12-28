@@ -1,20 +1,12 @@
 FROM debian:bookworm-slim
-
-ENV DEBIAN_FRONTEND=noninteractive
-
 RUN apt-get update && apt-get install -y --no-install-recommends \
-      strongswan \
-      strongswan-swanctl \
-      libcharon-extra-plugins \
-      libstrongswan-extra-plugins \
-      iptables \
-      iproute2 \
-      ca-certificates \
+    strongswan \
+    libcharon-extra-plugins \
+    libcharon-extauth-plugins \
+    iptables \
+    iproute2 \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-
-COPY strongswan/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
-
-EXPOSE 500/udp 4500/udp
-
-ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+COPY strongswan/entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+ENTRYPOINT ["/entrypoint.sh"]

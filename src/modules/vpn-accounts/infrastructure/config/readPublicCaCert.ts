@@ -94,12 +94,18 @@ export async function readPublicCaCertificate(
     );
   }
 
+  const normalizedPem = `${rawContent
+    .replace(/^\uFEFF/, "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .trim()}\n`;
+
   if (format === "pem") {
-    return ok(Buffer.from(rawContent, "utf8"));
+    return ok(Buffer.from(normalizedPem, "utf8"));
   }
 
   try {
-    const cert = new X509Certificate(rawContent);
+    const cert = new X509Certificate(normalizedPem);
     return ok(Buffer.from(cert.raw));
   } catch {
     return err(
