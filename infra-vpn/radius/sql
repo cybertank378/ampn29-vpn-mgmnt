@@ -3,11 +3,11 @@ sql {
   dialect = "postgresql"
 
   # Koneksi langsung ke smpn29-postgres:5432 (ADR-003, tanpa PgBouncer)
-  server = "${POSTGRES_HOST}"
-  port = ${POSTGRES_PORT}
-  login = "${VPN_RADIUS_DB_USER}"
-  password = "${VPN_RADIUS_DB_PASSWORD}"
-  radius_db = "${POSTGRES_DB}"
+  server = "${VPN_DB_HOST}"
+  port = ${VPN_DB_PORT}
+  login = "${VPN_DB_USER}"
+  password = "${VPN_DB_PASSWORD}"
+  radius_db = "${VPN_DB_NAME}"
 
   # Tabel & view sesuai docs/DATABASE.md
   authcheck_table = "v_radcheck"

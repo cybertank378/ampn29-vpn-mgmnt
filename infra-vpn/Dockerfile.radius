@@ -24,10 +24,10 @@ RUN ln -sf /etc/freeradius/3.0/mods-available/sql /etc/freeradius/3.0/mods-enabl
 EXPOSE 1812/udp 1813/udp
 
 CMD ["/bin/sh", "-ec", "\
-  envsubst '${POSTGRES_HOST} ${POSTGRES_PORT} ${POSTGRES_DB} ${VPN_RADIUS_DB_USER} ${VPN_RADIUS_DB_PASSWORD}' \
+  envsubst '${VPN_DB_HOST} ${VPN_DB_PORT} ${VPN_DB_NAME} ${VPN_DB_USER} ${VPN_DB_PASSWORD}' \
     < /etc/freeradius/3.0/mods-available/sql.template \
     > /etc/freeradius/3.0/mods-available/sql && \
-  envsubst '${RADIUS_SHARED_SECRET} ${VPN_IKEV2_IP}' \
+  envsubst '${RADIUS_SECRET} ${VPN_IKEV2_IP}' \
     < /etc/freeradius/3.0/clients.conf.template \
     > /etc/freeradius/3.0/clients.conf && \
   chown freerad:freerad /etc/freeradius/3.0/mods-available/sql /etc/freeradius/3.0/clients.conf && \

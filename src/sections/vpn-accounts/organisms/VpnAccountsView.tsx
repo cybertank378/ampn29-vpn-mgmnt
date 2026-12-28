@@ -6,6 +6,10 @@ import type { VpnAccountResponseDTO } from "@/modules/vpn-accounts/domain/dto/Vp
 import { useVpnAccountApi } from "@/modules/vpn-accounts/presentation/hooks/useVpnAccountApi";
 import { ExtendSessionModal } from "@/sections/vpn-accounts/molecules/ExtendSessionModal";
 import { ResetVpnPasswordModal } from "@/sections/vpn-accounts/molecules/ResetVpnPasswordModal";
+import {
+  UnblockVpnAccountModal,
+  type UnblockVpnAccountTarget,
+} from "@/sections/vpn-accounts/molecules/UnblockVpnAccountModal";
 import { VpnAccountListHeaderView } from "@/sections/vpn-accounts/molecules/VpnAccountListHeaderView";
 import { VpnAccountTableView } from "@/sections/vpn-accounts/molecules/VpnAccountTableView";
 import { ActionButton } from "@/shared-ui/components/ActionButton";
@@ -32,6 +36,7 @@ export function VpnAccountsView() {
     fetchList,
     fetchSummary,
     updateAccount,
+    unblockAccount,
     bulkUpdateSchedule,
     exportExcel,
   } = useVpnAccountApi();
@@ -49,6 +54,10 @@ export function VpnAccountsView() {
     null,
   );
   const [newPassword, setNewPassword] = useState("");
+  const [unblockTarget, setUnblockTarget] =
+    useState<UnblockVpnAccountTarget | null>(null);
+  const [unblockNote, setUnblockNote] = useState("");
+  const [unblockError, setUnblockError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const reloadAll = useCallback(async () => {
@@ -170,6 +179,28 @@ export function VpnAccountsView() {
     }
   }, [resetTarget, newPassword, updateAccount, reloadAll]);
 
+  const handleConfirmUnblock = useCallback(async () => {
+    if (!unblockTarget) return;
+    const trimmed = unblockNote.trim();
+    if (trimmed.length < 5) {
+      setUnblockError("Catatan verifikasi jaringan HP minimal 5 karakter");
+      return;
+    }
+    setUnblockError(null);
+    try {
+      await unblockAccount(unblockTarget.id, trimmed);
+      setUnblockTarget(null);
+      setUnblockNote("");
+      await reloadAll();
+    } catch (caught) {
+      setUnblockError(
+        caught instanceof Error
+          ? caught.message
+          : "Gagal membuka blokir akun VPN siswa",
+      );
+    }
+  }, [unblockTarget, unblockNote, unblockAccount, reloadAll]);
+
   return (
     <PageShell>
       <VpnAccountListHeaderView
@@ -287,6 +318,16 @@ export function VpnAccountsView() {
           setActionError(null);
           setResetTarget(row);
         }}
+        onRequestUnblock={(row) => {
+          setUnblockNote("");
+          setUnblockError(null);
+          setUnblockTarget({
+            id: row.id,
+            username: row.username,
+            blockReason: row.blockReason,
+            violationCount: row.violationCount,
+          });
+        }}
       />
 
       <ExtendSessionModal
@@ -310,6 +351,15 @@ export function VpnAccountsView() {
         onPasswordChange={setNewPassword}
         onClose={() => setResetTarget(null)}
         onSubmit={() => void handleConfirmResetPassword()}
+      />
+
+      <UnblockVpnAccountModal
+        target={unblockTarget}
+        note={unblockNote}
+        formError={unblockError}
+        onNoteChange={setUnblockNote}
+        onClose={() => setUnblockTarget(null)}
+        onSubmit={() => void handleConfirmUnblock()}
       />
     </PageShell>
   );

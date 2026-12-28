@@ -69,3 +69,11 @@ export const bulkUpdateScheduleSchema = z
       path: ["examEndAt"],
     },
   );
+
+export const unblockVpnAccountSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .min(5, "Catatan verifikasi jaringan HP minimal 5 karakter")
+    .max(500, "Catatan verifikasi maksimal 500 karakter"),
+});

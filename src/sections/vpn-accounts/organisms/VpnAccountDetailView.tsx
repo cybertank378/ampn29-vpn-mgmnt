@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { VpnAccountResponseDTO } from "@/modules/vpn-accounts/domain/dto/VpnAccountDTO";
 import { useVpnAccountApi } from "@/modules/vpn-accounts/presentation/hooks/useVpnAccountApi";
 import { ExtendSessionModal } from "@/sections/vpn-accounts/molecules/ExtendSessionModal";
+import { UnblockVpnAccountModal } from "@/sections/vpn-accounts/molecules/UnblockVpnAccountModal";
 import { VpnAccountDetailCard } from "@/sections/vpn-accounts/molecules/VpnAccountDetailCard";
 import { VpnAccountDetailHeaderView } from "@/sections/vpn-accounts/molecules/VpnAccountDetailHeaderView";
 import { PageShell } from "@/shared-ui/components/PageShell";
@@ -25,8 +26,13 @@ function toInputDateTime(iso: string | null): string {
 
 export function VpnAccountDetailView({ id }: VpnAccountDetailViewProps) {
   const router = useRouter();
-  const { fetchById, updateAccount, deleteAccount, restoreAccount } =
-    useVpnAccountApi();
+  const {
+    fetchById,
+    updateAccount,
+    deleteAccount,
+    restoreAccount,
+    unblockAccount,
+  } = useVpnAccountApi();
   const [account, setAccount] = useState<VpnAccountResponseDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [extendOpen, setExtendOpen] = useState(false);
@@ -34,6 +40,9 @@ export function VpnAccountDetailView({ id }: VpnAccountDetailViewProps) {
   const [examEndAt, setExamEndAt] = useState("");
   const [activateAccount, setActivateAccount] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
+  const [unblockOpen, setUnblockOpen] = useState(false);
+  const [unblockNote, setUnblockNote] = useState("");
+  const [unblockError, setUnblockError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setError(null);
@@ -96,6 +105,28 @@ export function VpnAccountDetailView({ id }: VpnAccountDetailViewProps) {
     await load();
   }, [restoreAccount, id, load]);
 
+  const handleConfirmUnblock = useCallback(async () => {
+    if (!account) return;
+    const trimmed = unblockNote.trim();
+    if (trimmed.length < 5) {
+      setUnblockError("Catatan verifikasi jaringan HP minimal 5 karakter");
+      return;
+    }
+    setUnblockError(null);
+    try {
+      await unblockAccount(account.id, trimmed);
+      setUnblockOpen(false);
+      setUnblockNote("");
+      await load();
+    } catch (caught) {
+      setUnblockError(
+        caught instanceof Error
+          ? caught.message
+          : "Gagal membuka blokir akun VPN siswa",
+      );
+    }
+  }, [account, unblockNote, unblockAccount, load]);
+
   return (
     <PageShell>
       <VpnAccountDetailHeaderView
@@ -103,6 +134,11 @@ export function VpnAccountDetailView({ id }: VpnAccountDetailViewProps) {
         isExpired={isExpired}
         onBack={() => router.push("/dashboard/vpn-accounts")}
         onExtendSession={handleOpenExtend}
+        onRequestUnblock={() => {
+          setUnblockNote("");
+          setUnblockError(null);
+          setUnblockOpen(true);
+        }}
         onEdit={() => router.push(`/dashboard/vpn-accounts/${id}/edit`)}
         onDelete={() => void handleDelete()}
         onRestore={() => void handleRestore()}
@@ -129,6 +165,24 @@ export function VpnAccountDetailView({ id }: VpnAccountDetailViewProps) {
         onActivateChange={setActivateAccount}
         onClose={() => setExtendOpen(false)}
         onSubmit={() => void handleSubmitExtend()}
+      />
+
+      <UnblockVpnAccountModal
+        target={
+          unblockOpen && account
+            ? {
+                id: account.id,
+                username: account.username,
+                blockReason: account.blockReason,
+                violationCount: account.violationCount,
+              }
+            : null
+        }
+        note={unblockNote}
+        formError={unblockError}
+        onNoteChange={setUnblockNote}
+        onClose={() => setUnblockOpen(false)}
+        onSubmit={() => void handleConfirmUnblock()}
       />
     </PageShell>
   );

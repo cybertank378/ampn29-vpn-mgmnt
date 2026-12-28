@@ -6,6 +6,11 @@ export interface VpnAccountRecord {
   readonly groupName: string;
   readonly groupId: number | null;
   readonly isActive: boolean;
+  readonly isAutoBlocked: boolean;
+  readonly blockReason: string | null;
+  readonly blockedAt: Date | null;
+  readonly violationCount: number;
+  readonly lastUnblockedAt: Date | null;
   readonly maxSessions: number;
   readonly examStartAt: Date | null;
   readonly examEndAt: Date | null;
@@ -22,6 +27,11 @@ export interface VpnAccountResponseDTO {
   readonly groupName: string;
   readonly groupId: number | null;
   readonly isActive: boolean;
+  readonly isAutoBlocked: boolean;
+  readonly blockReason: string | null;
+  readonly blockedAt: string | null;
+  readonly violationCount: number;
+  readonly lastUnblockedAt: string | null;
   readonly maxSessions: number;
   readonly examStartAt: string | null;
   readonly examEndAt: string | null;

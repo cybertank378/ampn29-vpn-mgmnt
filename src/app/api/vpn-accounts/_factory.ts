@@ -6,6 +6,7 @@ import { ImportVpnAccountsUseCase } from "@/modules/vpn-accounts/application/use
 import { PaginateVpnAccountsUseCase } from "@/modules/vpn-accounts/application/usecases/PaginateVpnAccountsUseCase";
 import { PreviewVpnAccountImportUseCase } from "@/modules/vpn-accounts/application/usecases/PreviewVpnAccountImportUseCase";
 import { RestoreVpnAccountUseCase } from "@/modules/vpn-accounts/application/usecases/RestoreVpnAccountUseCase";
+import { UnblockVpnAccountUseCase } from "@/modules/vpn-accounts/application/usecases/UnblockVpnAccountUseCase";
 import { UpdateVpnAccountUseCase } from "@/modules/vpn-accounts/application/usecases/UpdateVpnAccountUseCase";
 import { VpnAccountController } from "@/modules/vpn-accounts/infrastructure/http/VpnAccountController";
 import { VpnAccountImportController } from "@/modules/vpn-accounts/infrastructure/http/VpnAccountImportController";
@@ -23,6 +24,7 @@ export function createVpnAccountController(): VpnAccountController {
     updateUseCase: new UpdateVpnAccountUseCase(repository),
     deleteUseCase: new DeleteVpnAccountUseCase(repository),
     restoreUseCase: new RestoreVpnAccountUseCase(repository),
+    unblockUseCase: new UnblockVpnAccountUseCase(repository),
   });
 
   return new VpnAccountController(service);

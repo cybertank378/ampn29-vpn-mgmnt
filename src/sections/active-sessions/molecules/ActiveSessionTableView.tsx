@@ -11,6 +11,7 @@ import {
   DataTable,
   type DataTableColumn,
 } from "@/shared-ui/components/DataTable";
+import { Stack } from "@/shared-ui/components/Stack";
 import { StatusBadge } from "@/shared-ui/components/StatusBadge";
 import { Text } from "@/shared-ui/components/Text";
 
@@ -18,12 +19,14 @@ export interface ActiveSessionTableViewProps {
   readonly rows: readonly ActiveSessionResponseDTO[];
   readonly isLoading: boolean;
   readonly onRequestForceClose: (row: ActiveSessionResponseDTO) => void;
+  readonly onRequestUnblock?: (row: ActiveSessionResponseDTO) => void;
 }
 
 export function ActiveSessionTableView({
   rows,
   isLoading,
   onRequestForceClose,
+  onRequestUnblock,
 }: ActiveSessionTableViewProps) {
   const columns: readonly DataTableColumn<ActiveSessionResponseDTO>[] = [
     {
@@ -71,30 +74,56 @@ export function ActiveSessionTableView({
       header: "Status",
       align: "center",
       render: (row) => (
-        <StatusBadge
-          label={row.isActive ? "Terhubung" : "Selesai"}
-          tone={row.isActive ? "emerald" : "slate"}
-        />
+        <Stack gap="1" align="center">
+          {row.isAutoBlocked ? (
+            <StatusBadge label="Terblokir (Anomali)" tone="rose" />
+          ) : (
+            <StatusBadge
+              label={row.isActive ? "Terhubung" : "Selesai"}
+              tone={row.isActive ? "emerald" : "slate"}
+            />
+          )}
+          {row.isAutoBlocked || (row.violationCount ?? 0) > 0 ? (
+            <Text variant="muted" size="xs">
+              {row.blockReason
+                ? `${row.violationCount ?? 0}x — ${row.blockReason}`
+                : `${row.violationCount ?? 0}x disconnect > 5m`}
+            </Text>
+          ) : null}
+        </Stack>
       ),
     },
     {
       key: "actions",
       header: "Aksi",
       align: "right",
-      render: (row) =>
-        row.isActive ? (
-          <ActionButton
-            variant="danger"
-            size="sm"
-            onClick={() => onRequestForceClose(row)}
-          >
-            Tutup Paksa
-          </ActionButton>
-        ) : (
-          <Text variant="muted" size="xs">
-            -
-          </Text>
-        ),
+      render: (row) => (
+        <Stack direction="row" justify="end" gap="2" wrap>
+          {row.isAutoBlocked && row.vpnAccountId && onRequestUnblock ? (
+            <ActionButton
+              variant="primary"
+              size="sm"
+              onClick={() => onRequestUnblock(row)}
+            >
+              Buka Blokir
+            </ActionButton>
+          ) : null}
+          {row.isActive ? (
+            <ActionButton
+              variant="danger"
+              size="sm"
+              onClick={() => onRequestForceClose(row)}
+            >
+              Tutup Paksa
+            </ActionButton>
+          ) : null}
+          {!row.isActive && !row.isAutoBlocked ? (
+            <Text variant="muted" size="xs">
+              -
+            </Text>
+          ) : null}
+        </Stack>
+      ),
     },
   ];
 
