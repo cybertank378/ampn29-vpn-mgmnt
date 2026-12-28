@@ -58,14 +58,9 @@ services:
       - /home/rahman/infra-vpn/strongswan/certs/fullchain.pem:/etc/ipsec.d/certs/fullchain.pem:ro
       - /home/rahman/infra-vpn/strongswan/private/privkey.pem:/etc/ipsec.d/private/privkey.pem:ro
       - /home/rahman/infra-vpn/strongswan/certs/ca.pem:/etc/ipsec.d/cacerts/ca.pem:ro
+      - /home/rahman/infra-vpn/strongswan/entrypoint.sh:/entrypoint.sh:ro
       - /home/rahman/infra-vpn/strongswan/apply-firewall-internal.sh:/usr/local/bin/apply-firewall-internal.sh:ro
       - /lib/modules:/lib/modules:ro
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        /usr/local/bin/apply-firewall-internal.sh
-        exec /entrypoint.sh
     depends_on:
       - vpn-dns
       - vpn-radius
